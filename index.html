@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>班級網頁</title>
-<!-- 版本 v1.24（2026-12-21） -->
+<!-- 版本 v1.25（2026-12-21） -->
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -15,7 +15,7 @@
 :root{--ink:#1f2a37;--muted:#5b6675;--card:rgba(255,255,255,.94);--line:#e3e6ea;--accent:#e2574c;--main:#1d6fb8;--radius:14px}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:70px}
-body{margin:0;color:var(--ink);font:16px/1.6 "Noto Sans TC","Microsoft JhengHei",sans-serif;background:#f7f4ec;background-attachment:fixed;min-height:100vh;overflow-x:clip}
+body{margin:0;color:var(--ink);font:16px/1.6 "Noto Sans TC","Microsoft JhengHei",sans-serif;background:#f7f4ec;min-height:100vh;overflow-x:clip}
 a{color:var(--main)}
 button,input,select,textarea{font:inherit;font-size:16px}
 button{cursor:pointer;border:0;border-radius:10px;padding:9px 16px;background:var(--main);color:#fff;font-weight:500;min-height:40px}
@@ -146,7 +146,7 @@ table.tt{border-collapse:separate;border-spacing:4px;width:100%;min-width:480px;
 .tt .tm.red{color:#ff6b6b;font-size:16px;font-weight:900}
 .tt tr.break.home td{background:#e4f6e8;color:#22703a;height:44px}
 .tt td{height:62px;border-radius:8px;background:#f2f4f7;text-align:center;font-weight:500;font-size:15px;line-height:1.25;padding:2px}
-.tt td.filled{touch-action:none}
+body.ttedit .tt td.filled{touch-action:none}
 body.ttedit .tt td{outline:1px dashed #b8c0ca;cursor:pointer}
 .tt td.over{outline:3px solid #f5b400!important}
 .tt td i{display:flex;align-items:center;justify-content:center;height:30px;font-style:normal;font-size:24px}
@@ -349,7 +349,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+
 const WEEK='日一二三四五六';
 const fmtDate=s=>{if(!s)return'';const [y,m,d]=s.split('-').map(Number);const w=new Date(y,m-1,d).getDay();return `${m}/${d}（${WEEK[w]}）`};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const VERSION='v1.24',VERSION_DATE='2026-12-21';
+const VERSION='v1.25',VERSION_DATE='2026-12-21';
 const LS='classSite.draft', LSGH='classSite.github';
 
 /* 字典網址：{q} 會換成查詢的字 */
@@ -390,11 +390,11 @@ function save(){data.updatedAt=Date.now();try{localStorage.setItem(LS,JSON.strin
 /* ---------- 背景與橫幅 ---------- */
 function applyBg(){
  const b=data.bg,s=document.body.style;
- s.background='';s.backgroundSize='';s.backgroundAttachment='fixed';
+ s.background='';s.backgroundSize='';
  if(b.type==='preset')s.background=BGS[b.value]?.css||BGS[0].css;
  else if(b.type==='color')s.background=b.value;
  else if(b.type==='image'){s.background=`url("${b.value}")`;s.backgroundSize=b.mode==='tile'?'auto':'cover';s.backgroundRepeat=b.mode==='tile'?'repeat':'no-repeat';s.backgroundPosition='center'}
- s.backgroundAttachment='fixed';
+ s.backgroundAttachment=matchMedia('(hover:hover) and (pointer:fine)').matches?'fixed':'scroll'; /* 手機用 fixed 背景滑動會卡 */
 }
 function applyBanner(){
  const s=data.site,bn=$('banner');
