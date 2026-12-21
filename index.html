@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>班級網頁</title>
-<!-- 版本 v1.22（2026-12-21） -->
+<!-- 版本 v1.23（2026-12-21） -->
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -347,7 +347,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+
 const WEEK='日一二三四五六';
 const fmtDate=s=>{if(!s)return'';const [y,m,d]=s.split('-').map(Number);const w=new Date(y,m-1,d).getDay();return `${m}/${d}（${WEEK[w]}）`};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const VERSION='v1.22',VERSION_DATE='2026-12-21';
+const VERSION='v1.23',VERSION_DATE='2026-12-21';
 const LS='classSite.draft', LSGH='classSite.github';
 
 /* 字典網址：{q} 會換成查詢的字 */
@@ -731,6 +731,16 @@ document.addEventListener('click',e=>{
 /* 點橫幅（圖片、主標題、副標題）回到首頁 */
 $('banner').addEventListener('click',()=>{location.href=location.origin+location.pathname});
 $('banner').addEventListener('keydown',e=>{if(e.key==='Enter')location.href=location.origin+location.pathname});
+/* 按 Enter 直接套用／儲存（多行文字框按 Ctrl+Enter） */
+document.querySelectorAll('dialog').forEach(dl=>dl.addEventListener('keydown',e=>{
+ if(e.key!=='Enter'||e.isComposing)return;
+ const t=e.target;if(!t.matches('input,textarea')||t.type==='file')return;
+ if(t.tagName==='TEXTAREA'&&!(e.ctrlKey||e.metaKey))return;
+ e.preventDefault();
+ if(dl.id==='dlgSave'){if(['ghRepo','ghBranch','ghToken'].includes(t.id))$('btnGh').click();return}
+ dl.querySelector('button[value="ok"]')?.click();
+}));
+$('newSubj').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('btnAddSubj').click()}});
 /* 回到最上面 */
 $('toTop').addEventListener('click',()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
 addEventListener('scroll',()=>$('toTop').classList.toggle('show',scrollY>300),{passive:true});
