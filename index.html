@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>班級網頁</title>
-<!-- 版本 v1.18（2026-12-21） -->
+<!-- 版本 v1.19（2026-12-21） -->
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -281,9 +281,10 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-w
 <dialog id="dlgSave"><form method="dialog">
   <h3>儲存／發布</h3>
   <p class="muted" style="margin-top:0">你在這台電腦上的修改已自動暫存。要讓家長和學生看到，請選一種方式發布：</p>
+  <p id="autoNote" style="margin:0 0 6px;padding:8px 12px;border-radius:10px;background:#e4f6e8;color:#22703a;font-size:14px"></p>
   <label>方法一：下載 data.json，再自己上傳到 GitHub 取代舊檔</label>
   <button type="button" class="ghost" id="btnDownload">下載 data.json</button>
-  <label>方法二：一鍵存到 GitHub（只要設定一次）</label>
+  <label>方法二：存到 GitHub（設定一次，之後自動發布）</label>
   <input id="ghRepo" placeholder="帳號/倉庫名稱，例如 teacher/class514">
   <input id="ghBranch" placeholder="分支（預設 main）" style="margin-top:6px">
   <input id="ghToken" type="password" placeholder="GitHub Token（只存在這台電腦）" style="margin-top:6px" autocomplete="off">
@@ -333,7 +334,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+
 const WEEK='日一二三四五六';
 const fmtDate=s=>{if(!s)return'';const [y,m,d]=s.split('-').map(Number);const w=new Date(y,m-1,d).getDay();return `${m}/${d}（${WEEK[w]}）`};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const VERSION='v1.18',VERSION_DATE='2026-12-21';
+const VERSION='v1.19',VERSION_DATE='2026-12-21';
 const LS='classSite.draft', LSGH='classSite.github';
 
 /* 字典網址：{q} 會換成查詢的字 */
@@ -369,7 +370,7 @@ const DEFAULT={
 let data=structuredClone(DEFAULT), pub=null;
 const toast=(m,ms=2600)=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),ms)};
 
-function save(){data.updatedAt=Date.now();try{localStorage.setItem(LS,JSON.stringify(data))}catch(e){toast('本機暫存空間不夠（圖片可能太大），請盡快發布')}render()}
+function save(){data.updatedAt=Date.now();try{localStorage.setItem(LS,JSON.stringify(data))}catch(e){toast('本機暫存空間不夠（圖片可能太大），請盡快發布')}render();if(typeof autoPublish==='function')autoPublish()}
 
 /* ---------- 背景與橫幅 ---------- */
 function applyBg(){
@@ -438,7 +439,7 @@ $('dlgContact').addEventListener('close',()=>{
  const v={date:$('inCDate').value||today(),items:$('inCItems').value,note:$('inCNote').value};
  if(editing.contact)Object.assign(data.contacts.find(x=>x.id===editing.contact),v);
  else{const same=data.contacts.find(x=>x.date===v.date);if(same)Object.assign(same,v);else data.contacts.push({id:uid(),...v})}
- save();toast('聯絡簿已儲存（記得發布）');
+ save();toast(ghCfg()?'聯絡簿已儲存，會自動發布':'聯絡簿已儲存（記得按「儲存／發布」）');
 });
 
 /* ---------- 訊息與 YouTube ---------- */
@@ -619,26 +620,54 @@ const exportJson=()=>JSON.stringify(data,null,1);
 $('btnDownload').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([exportJson()],{type:'application/json'}));a.download='data.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('已下載，請上傳到 GitHub 取代原本的 data.json')});
 function b64(str){const bytes=new TextEncoder().encode(str);let s='';for(let i=0;i<bytes.length;i+=0x8000)s+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(s)}
 try{const g=JSON.parse(localStorage.getItem(LSGH)||'{}');$('ghRepo').value=g.repo||'';$('ghBranch').value=g.branch||'';$('ghToken').value=g.token||''}catch(e){}
+/* ---------- 發布到 GitHub（設定過 Token 的電腦會自動發布） ---------- */
+const ghCfg=()=>{try{const g=JSON.parse(localStorage.getItem(LSGH)||'{}');return g.repo&&g.token?g:null}catch(e){return null}};
+let pubBusy=false,pubAgain=false,pubTimer=null;
+function pubState(st,msg){
+ const b=document.querySelector('[data-open="dlgSave"]');if(!b)return;
+ const T={idle:'儲存／發布',wait:'● 待發布',busy:'發布中…',ok:'✓ 已發布',err:'⚠ 發布失敗'};
+ b.textContent=T[st]||T.idle;b.title=msg||'';b.dataset.st=st;
+}
+async function publish(manual){
+ const g=ghCfg();if(!g){if(manual)toast('請先填好「帳號/倉庫」和 Token');return false}
+ if(pubBusy){pubAgain=true;return false}
+ pubBusy=true;pubState('busy');
+ const url=`https://api.github.com/repos/${g.repo}/contents/data.json`,h={Authorization:'Bearer '+g.token,Accept:'application/vnd.github+json'};
+ let ok=false;
+ try{
+  for(let tryNo=0;tryNo<2&&!ok;tryNo++){
+   let sha;const r=await fetch(url+'?ref='+encodeURIComponent(g.branch||'main')+'&t='+Date.now(),{headers:h,cache:'no-store'});
+   if(r.ok)sha=(await r.json()).sha;else if(r.status!==404)throw new Error(r.status===401?'Token 錯誤或已過期':r.status===403?'Token 沒有寫入權限':'讀取失敗 '+r.status);
+   const w=await fetch(url,{method:'PUT',headers:h,body:JSON.stringify({message:'更新班級網頁 '+new Date().toLocaleString('zh-TW'),content:b64(exportJson()),branch:g.branch||'main',sha})});
+   if(w.ok)ok=true;else if(w.status!==409&&w.status!==422)throw new Error((await w.json()).message||w.status);
+  }
+  if(!ok)throw new Error('GitHub 忙碌，稍後再試');
+  pub=structuredClone(data);pubState('ok','約 1 分鐘後家長就會看到');
+  if(manual)toast('已存到 GitHub！約 1 分鐘後網頁就會更新',4000);
+ }catch(err){pubState('err',err.message);toast('發布失敗：'+err.message,5000)}
+ pubBusy=false;
+ if(pubAgain){pubAgain=false;publish()}
+ return ok;
+}
+addEventListener('beforeunload',e=>{if(pubTimer&&document.querySelector('[data-st="wait"],[data-st="busy"]')){e.preventDefault();e.returnValue=''}});
+function autoPublish(){if(!ghCfg())return;pubState('wait');clearTimeout(pubTimer);pubTimer=setTimeout(()=>publish(),2500)}
 $('btnGh').addEventListener('click',async()=>{
  const repo=$('ghRepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/$/,''),branch=$('ghBranch').value.trim()||'main',token=$('ghToken').value.trim();
  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!token){toast('請填好「帳號/倉庫」和 Token');return}
  try{localStorage.setItem(LSGH,JSON.stringify({repo,branch,token}))}catch(e){}
- const url=`https://api.github.com/repos/${repo}/contents/data.json`,h={Authorization:'Bearer '+token,Accept:'application/vnd.github+json'};
+ clearTimeout(pubTimer);
  $('btnGh').disabled=true;$('btnGh').textContent='上傳中…';
- try{
-  let sha;const r=await fetch(url+'?ref='+encodeURIComponent(branch),{headers:h});if(r.ok)sha=(await r.json()).sha;else if(r.status!==404)throw new Error('讀取失敗 '+r.status);
-  const w=await fetch(url,{method:'PUT',headers:h,body:JSON.stringify({message:'更新班級網頁 '+today(),content:b64(exportJson()),branch,sha})});
-  if(!w.ok)throw new Error((await w.json()).message||w.status);
-  pub=structuredClone(data);toast('已存到 GitHub！約 1 分鐘後網頁就會更新',4000);
- }catch(err){toast('上傳失敗：'+err.message,5000)}
- $('btnGh').disabled=false;$('btnGh').textContent='存到 GitHub';
+ await publish(true);
+ $('btnGh').disabled=false;$('btnGh').textContent='存到 GitHub';updateAutoNote();
 });
+function updateAutoNote(){$('autoNote').textContent=ghCfg()?'✓ 這台電腦已開啟自動發布：每次修改後約 3 秒會自動存到 GitHub。':'設定好 Token 並按一次「存到 GitHub」後，這台電腦之後的修改都會自動發布。'}
+updateAutoNote();if(ghCfg())pubState('idle');
 $('inImport').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{data=migrate({...structuredClone(DEFAULT),...JSON.parse(await f.text())});save();toast('已匯入')}catch(err){toast('這不是正確的 data.json')}e.target.value=''});
 $('btnDiscard').addEventListener('click',()=>{if(!pub){toast('找不到線上版本');return}try{localStorage.removeItem(LS)}catch(e){}data=structuredClone(pub);render();toast('已恢復成線上版本')});
 
 /* ---------- 編輯模式與按鈕 ---------- */
 $('btnTTEdit').addEventListener('click',()=>{document.body.classList.add('ttedit');selSubj=null;renderPalette();toast('把右邊的課程拖到格子裡，排好後按「儲存」')});
-$('btnTTSave').addEventListener('click',()=>{document.body.classList.remove('ttedit');selSubj=null;save();toast('功課表已儲存，要讓家長看到請按上方「儲存／發布」',3500)});
+$('btnTTSave').addEventListener('click',()=>{document.body.classList.remove('ttedit');selSubj=null;save();toast(ghCfg()?'功課表已儲存，會自動發布':'功課表已儲存，要讓家長看到請按上方「儲存／發布」',3500)});
 document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{
  const id=b.dataset.open;
  if(id==='dlgBanner'){$('inTitle').value=data.site.title;$('inSub').value=data.site.sub;$('inBannerPos').value=data.site.bannerPos||'center';pendingFont=null;renderFontList()}
