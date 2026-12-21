@@ -1,5 +1,5 @@
 {
- "updatedAt": 1797826552450,
+ "updatedAt": 1797827379123,
  "site": {
   "title": "大成國小 六年14班",
   "sub": "歡迎來到班級網頁！這裡會公布班上的重要訊息、作業與活動，請家長多多關注。",
@@ -9,7 +9,7 @@
  },
  "bg": {
   "type": "preset",
-  "value": 9,
+  "value": 0,
   "mode": "cover"
  },
  "contacts": [
