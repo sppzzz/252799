@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>班級網頁</title>
-<!-- 版本 v1.17（2026-12-21） -->
+<!-- 版本 v1.18（2026-12-21） -->
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -45,7 +45,7 @@ body.ttedit .tt-hide{display:none!important}
 .banner{position:relative;min-height:clamp(170px,26vw,300px);display:flex;align-items:flex-end;background:linear-gradient(120deg,#1d6fb8,#2fa4a0);background-size:cover;background-position:center;color:#fff}
 .banner::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(0,0,0,.45))}
 .banner .wrap{position:relative;z-index:1;width:100%;padding-bottom:22px}
-.banner h1{margin:0;font-size:clamp(28px,4.6vw,50px);line-height:1.1;font-weight:900;text-shadow:0 2px 8px rgba(0,0,0,.35)}
+.banner h1{margin:0;font-size:clamp(28px,4.6vw,50px);line-height:1.15;font-weight:900;letter-spacing:.03em;text-shadow:0 2px 3px rgba(0,0,0,.45),0 4px 18px rgba(0,0,0,.35)}
 .banner p{margin:8px 0 0;max-width:46em;font-size:clamp(15px,2vw,19px);text-shadow:0 1px 6px rgba(0,0,0,.4)}
 .banner .bedit{position:absolute;right:16px;top:14px;z-index:2}
 nav.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);box-shadow:0 1px 8px rgba(0,0,0,.08)}
@@ -217,6 +217,11 @@ dialog form{padding:20px}
 dialog h3{margin:0 0 12px;font-size:20px}
 dialog label{display:block;margin:10px 0 4px;font-weight:500;font-size:15px}
 dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.fonts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;max-height:300px;overflow-y:auto;padding:2px}
+.fonts button{background:linear-gradient(120deg,#1d6fb8,#2fa4a0);color:#fff;border:3px solid transparent;border-radius:10px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:0;white-space:normal}
+.fonts button b{font-size:22px;line-height:1.2;text-shadow:0 1px 4px rgba(0,0,0,.4)}
+.fonts button small{font-size:13px;opacity:.9}
+.fonts button.on{border-color:#f5b400}
 .bgs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .bgs button{aspect-ratio:1;padding:0;border-radius:10px;border:3px solid transparent;color:#1f2a37;font-size:12px;display:flex;align-items:flex-end;justify-content:center;min-height:0}
 .bgs button span{background:rgba(255,255,255,.85);border-radius:6px;padding:0 4px;margin-bottom:4px}
@@ -231,6 +236,8 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-w
   <label for="inTitle">網頁標題</label><input id="inTitle">
   <label for="inSub">副標題（例如學校、導師）</label><input id="inSub">
   <label for="inBannerImg">橫幅圖片（建議寬長方形）</label><input type="file" id="inBannerImg" accept="image/*">
+  <label>標題字型（點一下就能預覽）</label>
+  <div class="fonts" id="fontList"></div>
   <label for="inBannerPos">圖片對齊</label>
   <select id="inBannerPos"><option value="center">置中</option><option value="top">靠上</option><option value="bottom">靠下</option></select>
   <div class="row"><button type="button" class="danger" id="btnBannerRm">移除圖片</button><button value="cancel" class="ghost">取消</button><button value="ok" id="btnBannerOk">套用</button></div>
@@ -326,7 +333,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+
 const WEEK='日一二三四五六';
 const fmtDate=s=>{if(!s)return'';const [y,m,d]=s.split('-').map(Number);const w=new Date(y,m-1,d).getDay();return `${m}/${d}（${WEEK[w]}）`};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const VERSION='v1.17',VERSION_DATE='2026-12-21';
+const VERSION='v1.18',VERSION_DATE='2026-12-21';
 const LS='classSite.draft', LSGH='classSite.github';
 
 /* 字典網址：{q} 會換成查詢的字 */
@@ -378,7 +385,39 @@ function applyBanner(){
  $('siteTitle').textContent=s.title||'班級網頁';$('siteSub').textContent=s.sub||'';
  document.title=s.title||'班級網頁';$('footTxt').textContent=s.title||'班級網頁';
  bn.style.backgroundImage=s.bannerImg?`url("${s.bannerImg}")`:'';bn.style.backgroundPosition='center '+(s.bannerPos||'center');
+ setTitleFont(pendingFont||s.font||DEFAULT_FONT);
 }
+/* ---------- 標題字型（Google Fonts，只下載標題用到的字） ---------- */
+const FONTS=[
+ {id:'yujimai',n:'毛筆飄逸',f:'Yuji Mai',w:400,z:1.12},
+ {id:'kurenaido',n:'柔美筆觸',f:'Zen Kurenaido',w:400,z:1.12},
+ {id:'yujisyuku',n:'毛筆端正',f:'Yuji Syuku',w:400,z:1.1},
+ {id:'yujiboku',n:'粗獷毛筆',f:'Yuji Boku',w:400,z:1.1},
+ {id:'wenkai',n:'文雅楷書',f:'LXGW WenKai TC',w:700,z:1.08},
+ {id:'klee',n:'清秀手寫',f:'Klee One',w:600,z:1.05},
+ {id:'huninn',n:'可愛圓體',f:'Huninn',w:400,z:1},
+ {id:'kaisei',n:'典雅明體',f:'Kaisei Decol',w:700,z:1},
+ {id:'sans',n:'原本黑體',f:'Noto Sans TC',w:900,z:1}
+];
+const DEFAULT_FONT='yujimai',FALLBACK='LXGW WenKai TC',loadedFonts=new Set();
+function loadFont(f,w,text){
+ const t=[...new Set(text)].join(''),k=f+w+t;if(!t||loadedFonts.has(k))return;loadedFonts.add(k);
+ const l=document.createElement('link');l.rel='stylesheet';
+ l.href=`https://fonts.googleapis.com/css2?family=${f.replace(/ /g,'+')}:wght@${w}&text=${encodeURIComponent(t)}&display=swap`;
+ document.head.appendChild(l);
+}
+function setTitleFont(id){
+ const ft=FONTS.find(x=>x.id===id)||FONTS[0],h=$('siteTitle'),t=h.textContent;
+ loadFont(ft.f,ft.w,t);loadFont(FALLBACK,700,t);
+ h.style.fontFamily=`"${ft.f}","${FALLBACK}","Noto Sans TC",sans-serif`;h.style.fontWeight=ft.w;h.style.fontSize=`calc(clamp(28px,4.6vw,50px) * ${ft.z})`;
+}
+let pendingFont=null;
+function renderFontList(){
+ const t=$('inTitle').value.trim()||data.site.title||'班級網頁',cur=pendingFont||data.site.font||DEFAULT_FONT;
+ $('fontList').innerHTML=FONTS.map(ft=>{loadFont(ft.f,ft.w,t);loadFont(FALLBACK,700,t);return `<button type="button" data-font="${ft.id}" class="${ft.id===cur?'on':''}"><b style="font-family:'${ft.f}','${FALLBACK}',sans-serif;font-weight:${ft.w}">${esc(t)}</b><small>${ft.n}</small></button>`}).join('');
+}
+$('fontList').addEventListener('click',e=>{const b=e.target.closest('[data-font]');if(!b)return;pendingFont=b.dataset.font;renderFontList();setTitleFont(pendingFont)});
+$('inTitle').addEventListener('input',()=>{clearTimeout(window._ft);window._ft=setTimeout(renderFontList,500)});
 
 /* ---------- 聯絡簿 ---------- */
 const itemsHtml=t=>'<ol class="items">'+String(t||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('')+'</ol>';
@@ -565,7 +604,8 @@ let pendingBanner=null;
 $('inBannerImg').addEventListener('change',async e=>{const f=e.target.files[0];if(f)pendingBanner=await shrink(f,2000)});
 $('btnBannerRm').addEventListener('click',()=>{pendingBanner='';toast('按「套用」後移除圖片')});
 $('dlgBanner').addEventListener('close',()=>{
- if($('dlgBanner').returnValue==='ok'){data.site.title=$('inTitle').value.trim();data.site.sub=$('inSub').value.trim();data.site.bannerPos=$('inBannerPos').value;if(pendingBanner!==null)data.site.bannerImg=pendingBanner;save()}
+ if($('dlgBanner').returnValue==='ok'){data.site.title=$('inTitle').value.trim();data.site.sub=$('inSub').value.trim();data.site.bannerPos=$('inBannerPos').value;if(pendingBanner!==null)data.site.bannerImg=pendingBanner;if(pendingFont)data.site.font=pendingFont;pendingFont=null;save()}
+ pendingFont=null;applyBanner();
  pendingBanner=null;$('inBannerImg').value='';
 });
 function renderBgList(){$('bgList').innerHTML=BGS.map((b,i)=>`<button type="button" data-bg="${i}" class="${data.bg.type==='preset'&&data.bg.value===i?'on':''}" style="background:${b.css}"><span>${b.n}</span></button>`).join('')}
@@ -601,7 +641,7 @@ $('btnTTEdit').addEventListener('click',()=>{document.body.classList.add('ttedit
 $('btnTTSave').addEventListener('click',()=>{document.body.classList.remove('ttedit');selSubj=null;save();toast('功課表已儲存，要讓家長看到請按上方「儲存／發布」',3500)});
 document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{
  const id=b.dataset.open;
- if(id==='dlgBanner'){$('inTitle').value=data.site.title;$('inSub').value=data.site.sub;$('inBannerPos').value=data.site.bannerPos||'center'}
+ if(id==='dlgBanner'){$('inTitle').value=data.site.title;$('inSub').value=data.site.sub;$('inBannerPos').value=data.site.bannerPos||'center';pendingFont=null;renderFontList()}
  if(id==='dlgBg'){renderBgList();$('inBgMode').value=data.bg.mode||'cover';if(data.bg.type==='color')$('inBgColor').value=data.bg.value}
  $(id).showModal();
 }));
