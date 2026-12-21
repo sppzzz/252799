@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>班級網頁</title>
-<!-- 版本 v1.14（2026-12-21） -->
+<!-- 版本 v1.15（2026-12-21） -->
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -149,7 +149,9 @@ i svg{width:1.15em;height:1.15em;vertical-align:-.2em}
 .tt td i svg,.palette .chip i svg{width:30px;height:30px}
 .palette .chip{vertical-align:top;white-space:nowrap;font-size:14px;line-height:1.25}
 .palette .chip i{display:flex;align-items:center;justify-content:center;height:30px;margin:0 0 2px;font-size:22px}
-.tt tr.break td{height:34px;background:#fff6dd;color:#8a6d00;font-size:14px}
+.tt tr.break td{height:38px;background:#fff6dd;color:#8a6d00;font-size:16px;font-weight:700}
+.tt tr.morning td{background:#e3f4ff;color:#1d5f8c}
+.tt .spread{display:flex;justify-content:space-evenly;align-items:center;max-width:640px;margin:0 auto}
 .ttbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
 .ttbar input{width:9em}
 </style>
@@ -292,7 +294,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+
 const WEEK='日一二三四五六';
 const fmtDate=s=>{if(!s)return'';const [y,m,d]=s.split('-').map(Number);const w=new Date(y,m-1,d).getDay();return `${m}/${d}（${WEEK[w]}）`};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const VERSION='v1.14',VERSION_DATE='2026-12-21';
+const VERSION='v1.15',VERSION_DATE='2026-12-21';
 const LS='classSite.draft', LSGH='classSite.github';
 
 /* 字典網址：{q} 會換成查詢的字 */
@@ -445,7 +447,8 @@ $('dlgPost').addEventListener('close',()=>{
 });
 
 /* ---------- 功課表 ---------- */
-const PERIODS=['1','2','3','4','午餐','午休','5','6','7'];
+const PERIODS=['晨讀','1','2','3','4','午餐','午休','5','6','7'];
+const BREAK_TXT={'晨讀':'晨讀時間','午餐':'午餐時間','午休':'午休時間'};
 /* 每門課的圖案與顏色 */
 const SVG={
  math:'<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="4" fill="#e5484d"/><rect x="17" y="1" width="14" height="14" rx="4" fill="#f59e0b"/><rect x="1" y="17" width="14" height="14" rx="4" fill="#22a35a"/><rect x="17" y="17" width="14" height="14" rx="4" fill="#8b5cf6"/><g stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M8 4.5v7M4.5 8h7M20.5 8h7M20.5 20.5l7 7M27.5 20.5l-7 7M4.5 24h7"/></g><g fill="#fff"><circle cx="8" cy="20.6" r="1.6"/><circle cx="8" cy="27.4" r="1.6"/></g></svg>',
@@ -469,13 +472,12 @@ function renderTT(){
  const days=data.tt.sat?6:5;
  let h='<thead><tr><th class="p">節次</th>'+[...'一二三四五六'].slice(0,days).map(d=>`<th>星期${d}</th>`).join('')+'</tr></thead><tbody>';
  for(const p of PERIODS){
-  if(isNaN(p)){h+=`<tr class="break"><th class="p">${p}</th>${'<td>'+(p==='午餐'?'午餐時間':'午休時間')+'</td>'.repeat(1)}${'<td></td>'.repeat(days-1)}</tr>`;continue}
+  if(isNaN(p)){h+=`<tr class="break${p==='晨讀'?' morning':''}"><th class="p">${p}</th><td colspan="${days}"><div class="spread">${[...BREAK_TXT[p]].map(c=>`<span>${c}</span>`).join('')}</div></td></tr>`;continue}
   h+=`<tr><th class="p">第${p}節</th>`;
   for(let d=0;d<days;d++){const k=p+'-'+d,s=data.tt.cells[k]||'';h+=`<td data-cell="${k}"${s?` class="filled" data-subj="${esc(s)}" style="background:${colorOf(s)}"`:''}>${s?`<i>${iconOf(s)}</i><b>${esc(s)}</b>`:''}</td>`}
   h+='</tr>';
  }
  $('tt').innerHTML=h+'</tbody>';
- $('tt').querySelectorAll('tr.break').forEach(tr=>{const tds=tr.querySelectorAll('td');tds[0].colSpan=days;for(let i=1;i<tds.length;i++)tds[i].remove()});
 }
 function setCell(k,s){if(s)data.tt.cells[k]=s;else delete data.tt.cells[k];save()}
 
