@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>班級網頁</title>
-<!-- 版本 v1.19（2026-12-21） -->
+<!-- 版本 v1.20（2026-12-21） -->
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -150,6 +150,7 @@ body.ttedit .tt td{outline:1px dashed #b8c0ca;cursor:pointer}
 .tt td.over{outline:3px solid #f5b400!important}
 .tt td i{display:flex;align-items:center;justify-content:center;height:30px;font-style:normal;font-size:24px}
 .tt td b{font-weight:700;color:#1f2a37}
+.tt td b span{white-space:nowrap}
 .chip i{font-style:normal;margin-right:4px}
 i svg{width:1.15em;height:1.15em;vertical-align:-.2em}
 .tt td i svg,.palette .chip i svg{width:30px;height:30px}
@@ -310,13 +311,17 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-w
  nav.top button{flex:1}
  #contact h2 .act{width:100%;margin-left:0;justify-content:space-between}
  .zoom input{width:72px}
- .hrow .d{width:6.2em}
  .ttwrap{overflow:visible}
  table.tt{min-width:0;border-spacing:2px}
  .tt th{font-size:13px;padding:5px 2px}
  .tt th.p{width:44px;font-size:12px}
  .tt .wk{display:none}
- .tt td{height:54px;font-size:12px;line-height:1.15;padding:2px 1px;word-break:break-all}
+ .tt td{height:54px;font-size:12px;line-height:1.15;padding:2px 1px}
+ .tt td b span{display:block}
+ .hrow{display:grid;grid-template-columns:1fr auto;gap:4px 8px}
+ .hrow .d{width:auto}
+ .hrow .ops{grid-column:2;grid-row:1}
+ .hrow .b{grid-column:1/-1;grid-row:2}
  .tt td i{height:22px;font-size:18px}
  .tt td i svg{width:22px!important;height:22px!important}
  .tt .tm{font-size:11px}
@@ -334,7 +339,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+
 const WEEK='日一二三四五六';
 const fmtDate=s=>{if(!s)return'';const [y,m,d]=s.split('-').map(Number);const w=new Date(y,m-1,d).getDay();return `${m}/${d}（${WEEK[w]}）`};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const VERSION='v1.19',VERSION_DATE='2026-12-21';
+const VERSION='v1.20',VERSION_DATE='2026-12-21';
 const LS='classSite.draft', LSGH='classSite.github';
 
 /* 字典網址：{q} 會換成查詢的字 */
@@ -410,8 +415,18 @@ function loadFont(f,w,text){
 function setTitleFont(id){
  const ft=FONTS.find(x=>x.id===id)||FONTS[0],h=$('siteTitle'),t=h.textContent;
  loadFont(ft.f,ft.w,t);loadFont(FALLBACK,700,t);
- h.style.fontFamily=`"${ft.f}","${FALLBACK}","Noto Sans TC",sans-serif`;h.style.fontWeight=ft.w;h.style.fontSize=`calc(clamp(28px,4.6vw,50px) * ${ft.z})`;
+ h.style.fontFamily=`"${ft.f}","${FALLBACK}","Noto Sans TC",sans-serif`;h.style.fontWeight=ft.w;h.dataset.z=ft.z;fitTitle();
 }
+/* 標題保持一行：太長就自動縮小字 */
+function fitTitle(){
+ const h=$('siteTitle');if(!h)return;
+ const base=Math.min(50,Math.max(28,innerWidth*0.046))*(+h.dataset.z||1);
+ h.style.whiteSpace='nowrap';h.style.fontSize=base+'px';
+ const avail=h.parentElement.clientWidth-parseFloat(getComputedStyle(h.parentElement).paddingLeft)-parseFloat(getComputedStyle(h.parentElement).paddingRight);
+ if(h.scrollWidth>avail)h.style.fontSize=Math.max(16,base*avail/h.scrollWidth*0.98)+'px';
+}
+addEventListener('resize',()=>{clearTimeout(window._fit);window._fit=setTimeout(fitTitle,150)});
+document.fonts?.addEventListener?.('loadingdone',fitTitle);
 let pendingFont=null;
 function renderFontList(){
  const t=$('inTitle').value.trim()||data.site.title||'班級網頁',cur=pendingFont||data.site.font||DEFAULT_FONT;
@@ -535,6 +550,8 @@ const SUBJ_STYLE={
  '導師時間':['🧑‍🏫','#e6dccd']};
 const colorOf=s=>{if(SUBJ_STYLE[s])return SUBJ_STYLE[s][1];let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return SUBJ_COLORS[h%SUBJ_COLORS.length]};
 const iconOf=s=>SUBJ_STYLE[s]?.[0]||'⭐';
+/* 四個字以上的課名分兩行：前半、後半（例：媒體／識讀、創意／時光機） */
+const nameHtml=s=>{const c=[...s];if(c.length<4)return esc(s);const k=Math.floor(c.length/2);return `<span>${esc(c.slice(0,k).join(''))}</span><span>${esc(c.slice(k).join(''))}</span>`};
 let selSubj=null;
 function renderPalette(){
  $('palette').innerHTML=data.subjects.map(s=>`<span class="chip${selSubj===s?' sel':''}" data-subj="${esc(s)}" style="background:${colorOf(s)}"><i>${iconOf(s)}</i>${esc(s)}</span>`).join('')+'<span class="chip trash" id="trash">🗑 移除</span>';
@@ -546,7 +563,7 @@ function renderTT(){
  for(const p of PERIODS){
   if(isNaN(p)){h+=`<tr class="break${p==='晨讀'?' morning':p==='放學'?' home':''}"><th class="p">${p==='晨讀'?'<span class="tm">8:00<br>｜<br>8:30</span>':p==='放學'?'<span class="tm red">3:40</span>':p}</th><td colspan="${days}"><div class="spread">${[...BREAK_TXT[p]].map(c=>`<span>${c}</span>`).join('')}</div></td></tr>`;continue}
   h+=`<tr><th class="p">第${p}節</th>`;
-  for(let d=0;d<days;d++){const k=p+'-'+d,s=data.tt.cells[k]||'';h+=`<td data-cell="${k}"${s?` class="filled" data-subj="${esc(s)}" style="background:${colorOf(s)}"`:''}>${s?`<i>${iconOf(s)}</i><b>${esc(s)}</b>`:''}</td>`}
+  for(let d=0;d<days;d++){const k=p+'-'+d,s=data.tt.cells[k]||'';h+=`<td data-cell="${k}"${s?` class="filled" data-subj="${esc(s)}" style="background:${colorOf(s)}"`:''}>${s?`<i>${iconOf(s)}</i><b>${nameHtml(s)}</b>`:''}</td>`}
   h+='</tr>';
  }
  $('tt').innerHTML=h+'</tbody>';
