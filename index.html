@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>班級網頁</title>
-<!-- 版本 v1.23（2026-12-21） -->
+<!-- 版本 v1.24（2026-12-21） -->
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -190,6 +190,8 @@ aside .card h2{font-size:19px}
 .ev .n{flex:none;font-size:26px;font-weight:900;color:var(--accent);min-width:2.2em;text-align:right}
 .ev .t{flex:1}
 .ev small{display:block;color:var(--muted)}
+.ev .nw{white-space:nowrap}
+.ev .n{min-width:1.6em}
 .clock{font-size:34px;font-weight:900;line-height:1.1}
 </style>
 <aside>
@@ -347,7 +349,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+
 const WEEK='日一二三四五六';
 const fmtDate=s=>{if(!s)return'';const [y,m,d]=s.split('-').map(Number);const w=new Date(y,m-1,d).getDay();return `${m}/${d}（${WEEK[w]}）`};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const VERSION='v1.23',VERSION_DATE='2026-12-21';
+const VERSION='v1.24',VERSION_DATE='2026-12-21';
 const LS='classSite.draft', LSGH='classSite.github';
 
 /* 字典網址：{q} 會換成查詢的字 */
@@ -610,7 +612,7 @@ document.addEventListener('pointercancel',()=>{if(drag?.el)drag.el.remove();drag
 function renderEvents(){
  const t=new Date(today());
  const list=[...data.events].sort((a,b)=>a.date.localeCompare(b.date));
- $('evList').innerHTML=list.length?list.map(ev=>{const n=Math.round((new Date(ev.date)-t)/864e5);return `<div class="ev"><div class="n">${n>0?n:n===0?'今':'✓'}</div><div class="t">${esc(ev.title)}<small>${fmtDate(ev.date)}${n>0?' · 還有 '+n+' 天':n===0?' · 就是今天':' · 已過'}</small></div><button class="small ghost" data-ed="${ev.id}">刪</button></div>`}).join(''):'<p class="muted" style="margin:0">尚未設定。</p>';
+ $('evList').innerHTML=list.length?list.map(ev=>{const n=Math.round((new Date(ev.date)-t)/864e5);return `<div class="ev"><div class="n">${n>0?n:n===0?'今':'✓'}</div><div class="t">${esc(ev.title)}<small><span class="nw">${fmtDate(ev.date)}</span> <span class="nw">${n>0?'· 還有 '+n+' 天':n===0?'· 就是今天':'· 已過'}</span></small></div><button class="small ghost" data-ed="${ev.id}">刪</button></div>`}).join(''):'<p class="muted" style="margin:0">尚未設定。</p>';
 }
 $('dlgEv').addEventListener('close',()=>{if($('dlgEv').returnValue!=='ok'||!$('inEDate').value)return;data.events.push({id:uid(),date:$('inEDate').value,title:$('inETitle').value.trim()||'重要日子'});save()});
 
