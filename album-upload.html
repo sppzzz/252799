@@ -35,6 +35,8 @@ button:focus-visible,input:focus-visible,.pick:focus-within{outline:3px solid va
 .pick input{position:absolute;opacity:0;width:1px;height:1px}
 .msg{margin:12px 0 0;font-weight:700}
 .bad{color:var(--bad)}.good{color:var(--good)}
+.keep{margin:-6px 0 14px;padding:10px 12px;border-radius:8px;background:#fff4d6;border:2px solid var(--sun);font-size:15px;line-height:1.55}
+.saved{margin:0 0 12px;padding:10px 12px;border-radius:8px;background:#fff4d6;border:2px solid var(--sun);font-size:15px}
 .row{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .row img,.row .ph{width:64px;height:64px;flex:none;object-fit:cover;border-radius:6px;background:var(--bg)}
 .row>div:last-child{min-width:0;flex:1;font-size:16px;line-height:1.45}
@@ -76,6 +78,7 @@ footer{text-align:center;color:var(--soft);font-size:14px}
       <label class="new">孩子的姓名<input id="name" autocomplete="off" maxlength="20"></label>
       <label class="new">班級通關碼<small>老師在班級群組公布的通關碼</small><input id="code" autocomplete="off" autocapitalize="off"></label>
       <label><span id="pwLabel">自己設一組密碼</span><small class="new">6 到 12 位數字，之後用來查看自己傳的照片</small><input id="pw" type="password" inputmode="numeric" maxlength="12" autocomplete="off"></label>
+      <p class="keep new">⚠️ <b>請把密碼記下來保存好</b>（例如寫在聯絡簿、拍照或存在手機備忘錄）。之後要登入查看照片都需要它，忘記了要請老師幫忙重設。</p>
       <button id="loginBtn">開始上傳</button>
       <p class="msg bad" id="loginMsg" role="alert" hidden></p>
     </form>
@@ -84,6 +87,7 @@ footer{text-align:center;color:var(--soft);font-size:14px}
   <div id="app" hidden>
     <section>
       <div class="me"><strong id="meName"></strong><button type="button" id="logout">登出</button></div>
+      <p class="saved" id="savedTip" hidden>✅ 密碼設定完成！<b>請記得把剛才設的密碼保存下來</b>，下次用「已設定過密碼」登入時會用到。</p>
       <h3>選擇照片</h3>
       <p style="margin:0 0 12px">請選手機拍的原始照片，每張需大於 <span id="minMB"></span>MB。截圖，或從 LINE、臉書存下來的照片通常太小。</p>
       <label class="pick">從手機選照片<input id="files" type="file" accept="image/*" multiple></label>
@@ -105,7 +109,7 @@ footer{text-align:center;color:var(--soft);font-size:14px}
 // ===== 設定 =====
 var API_URL = 'https://script.google.com/macros/s/AKfycbxFHMVbLzet-QtlRIurur8oRHvkRLvPb3MvyYQSDoABxeatJAdqJsYHpMAQnYxMMm210A/exec';
 // 張數與大小限制要和 Code.gs 的 CONFIG 一致
-var CFG = { className: '大成國小 六年14班', maxSeat: 40, minMB: 1, maxMB: 20, version: 'v1.0' };
+var CFG = { className: '大成國小 六年14班', maxSeat: 40, minMB: 1, maxMB: 20, version: 'v1.1' };
 // ================
 var $ = function (id) { return document.getElementById(id); };
 var MB = 1024 * 1024, isNew = true, token = '', queue = [], busy = false, seq = 0;
@@ -148,7 +152,7 @@ $('loginForm').onsubmit = function (e) {
   $('loginBtn').disabled = true; $('loginBtn').textContent = '請稍候…'; say($('loginMsg'), '');
   (isNew ? call('register', s, $('name').value, $('code').value, p) : call('login', s, p)).then(function (r) {
     if (!r.ok) return say($('loginMsg'), r.msg, 'bad');
-    token = r.token; $('pw').value = '';
+    token = r.token; $('pw').value = ''; $('savedTip').hidden = !isNew;
     $('meName').textContent = r.seat + ' 號　' + r.name;
     $('loginBox').hidden = true; $('app').hidden = false;
     loadMine();

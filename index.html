@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>班級網頁</title>
-<!-- 版本 v1.28（2026-12-23） -->
+<!-- 版本 v1.29（2026-12-24） -->
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -43,10 +43,10 @@ body.ttedit .tt-hide{display:none!important}
 <body>
 
 <style>
-.banner{position:relative;min-height:clamp(170px,26vw,300px);display:flex;align-items:flex-end;background:linear-gradient(120deg,#1d6fb8,#2fa4a0);background-size:cover;background-position:center;color:#fff}
+.banner{position:relative;min-height:clamp(114px,17.4vw,200px);display:flex;align-items:flex-end;background:linear-gradient(120deg,#1d6fb8,#2fa4a0);background-size:cover;background-position:center;color:#fff}
 .banner{cursor:pointer}
 .banner::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(0,0,0,.45))}
-.banner .wrap{position:relative;z-index:1;width:100%;padding-bottom:22px}
+.banner .wrap{position:relative;z-index:1;width:100%;padding-top:14px;padding-bottom:14px}
 .banner h1{margin:0;font-size:clamp(28px,4.6vw,50px);line-height:1.15;font-weight:900;letter-spacing:.03em;text-shadow:0 2px 3px rgba(0,0,0,.45),0 4px 18px rgba(0,0,0,.35)}
 .banner p{margin:8px 0 0;max-width:46em;font-size:clamp(15px,2vw,19px);text-shadow:0 1px 6px rgba(0,0,0,.4)}
 .banner .bedit{position:absolute;right:16px;top:14px;z-index:2}
@@ -371,7 +371,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+
 const WEEK='日一二三四五六';
 const fmtDate=s=>{if(!s)return'';const [y,m,d]=s.split('-').map(Number);const w=new Date(y,m-1,d).getDay();return `${m}/${d}（${WEEK[w]}）`};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const VERSION='v1.28',VERSION_DATE='2026-12-23';
+const VERSION='v1.29',VERSION_DATE='2026-12-24';
 const LS='classSite.draft', LSGH='classSite.github';
 
 /* 字典網址：{q} 會換成查詢的字 */
