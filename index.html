@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>班級網頁</title>
-<!-- 版本 v1.29（2026-12-24） -->
+<!-- 版本 v1.30（2026-12-24） -->
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -54,6 +54,15 @@ nav.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);box-sh
 nav.top .wrap{display:flex;align-items:center;gap:4px;overflow-x:auto;min-height:54px}
 nav.top a{flex:none;text-decoration:none;color:var(--ink);padding:8px 12px;border-radius:8px;font-weight:500}
 nav.top a:hover{background:#eef2f6}
+nav.top .favbtn{flex:none;background:#fff4d6;color:#7a5600;border:2px solid #f2b632;min-height:36px;padding:4px 12px;font-size:15px;border-radius:999px;margin-left:6px}
+nav.top .favbtn:hover{background:#ffe9a8}
+.favbar[hidden]{display:none}
+.favbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding:10px 14px;border-radius:12px;background:#fff4d6;border:2px solid #f2b632;color:#5c4300}
+.favbar span{flex:1 1 220px}
+.favbar button{min-height:36px;padding:4px 14px;font-size:15px}
+.favsteps{margin:6px 0 0;padding-left:1.4em}.favsteps li{margin:6px 0}
+.favsteps b{background:#eef2f6;border-radius:6px;padding:0 6px}
+.favurl{display:flex;gap:6px;margin-top:12px}.favurl input{flex:1;font-size:14px}
 nav.top .sp{flex:1}
 nav.top button{flex:none}
 </style>
@@ -61,7 +70,7 @@ nav.top button{flex:none}
   <div class="wrap"><h1 id="siteTitle">班級網頁</h1><p id="siteSub"></p></div>
 </header>
 <nav class="top"><div class="wrap">
-  <a href="#contact">聯絡簿</a><a href="#posts">教養資訊</a><a href="#timetable">功課表</a><a href="#dict">查字典</a>
+  <a href="#contact">聯絡簿</a><a href="#posts">教養資訊</a><a href="#timetable">功課表</a><a href="#dict">查字典</a><button type="button" class="favbtn" id="btnFav">⭐ <span class="fl">加入我的</span>最愛</button>
   <span class="sp"></span>
   <button class="ghost small t-only" data-open="dlgBanner">換橫幅</button>
   <button class="ghost small t-only" data-open="dlgBg">換背景</button>
@@ -104,6 +113,7 @@ nav.top button{flex:none}
 .album:hover .go{background:#ffc94d}
 @media(max-width:600px){.album{padding:12px;gap:10px}.album .go{padding:6px 12px;font-size:15px}.album b{font-size:17px}}
 </style>
+<div class="wrap"><div class="favbar" id="favBar" hidden><span>⭐ 第一次來嗎？把班級網頁<b>加入我的最愛</b>，下次就能很快打開。</span><button type="button" id="favBarGo">怎麼加入</button><button type="button" class="ghost" id="favBarNo">知道了</button></div></div>
 <div class="wrap"><a class="album" href="album-upload.html"><span class="ic">📷</span><span><b>畢業紀念冊照片上傳</b><small>原檔存到老師的雲端硬碟，只有老師和您看得到</small></span><span class="go">去上傳 →</span></a></div>
 <div class="wrap layout">
 <main>
@@ -321,6 +331,14 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-w
 #toTop svg{width:30px;height:30px}
 </style>
 <button type="button" id="toTop" aria-label="回到最上面" title="回到最上面"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l-8 8h5v8h6v-8h5z" fill="#ffd400"/></svg></button>
+<dialog id="dlgFav"><form method="dialog">
+  <h3>⭐ 把班級網頁加入我的最愛</h3>
+  <p class="muted" style="margin:0">瀏覽器不讓網頁自動加入最愛，請照下面的步驟做一次：</p>
+  <ol class="favsteps" id="favSteps"></ol>
+  <div class="favurl"><input id="favUrl" readonly aria-label="班級網頁網址"><button type="button" class="small" id="favCopy">複製網址</button></div>
+  <p class="muted" style="margin:6px 0 0">也可以把網址傳到 LINE 給自己，之後點開就好。</p>
+  <div class="row"><button value="ok">好</button></div>
+</form></dialog>
 <dialog id="dlgLock"><form method="dialog" onsubmit="return false">
   <h3 id="lockTitle">輸入老師密碼</h3>
   <p class="muted" id="lockHint" style="margin-top:0"></p>
@@ -341,6 +359,10 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-w
  nav.top a{padding:6px 8px;font-size:15px}
  nav.top .sp{flex-basis:100%;height:0}
  nav.top button{flex:1}
+ nav.top .favbtn{flex:none;margin-left:auto;min-height:32px;padding:2px 10px;font-size:14px}
+ nav.top .favbtn .fl{display:none}
+ nav.top a{padding:6px 6px}
+ .favbar span{flex-basis:100%}
  #contact h2 .act{width:100%;margin-left:0;justify-content:space-between}
  .zoom input{width:72px}
  .ttwrap{overflow:visible}
@@ -371,7 +393,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+
 const WEEK='日一二三四五六';
 const fmtDate=s=>{if(!s)return'';const [y,m,d]=s.split('-').map(Number);const w=new Date(y,m-1,d).getDay();return `${m}/${d}（${WEEK[w]}）`};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const VERSION='v1.29',VERSION_DATE='2026-12-24';
+const VERSION='v1.30',VERSION_DATE='2026-12-24';
 const LS='classSite.draft', LSGH='classSite.github';
 
 /* 字典網址：{q} 會換成查詢的字 */
@@ -819,6 +841,24 @@ document.querySelectorAll('dialog').forEach(dl=>dl.addEventListener('keydown',e=
  dl.querySelector('button[value="ok"]')?.click();
 }));
 $('newSubj').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('btnAddSubj').click()}});
+/* ---------- 加入我的最愛 ---------- */
+const FAV_LS='classSite.favHint';
+function favSteps(){
+ const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document),and=/Android/.test(ua),mac=/Mac/.test(navigator.platform||ua);
+ if(ios)return['點下方（或上方）的<b>分享</b>按鈕 <b>⬆︎</b>','往下滑，選<b>加入主畫面</b>（手機桌面會多一個班級網頁圖示）','或選<b>加入書籤</b>／<b>加入最愛</b>'];
+ if(and)return['點右上角（或下方）的<b>⋮</b> 或 <b>≡</b> 選單','選<b>加到主畫面</b>（手機桌面會多一個班級網頁圖示）','或點<b>☆</b> 加入書籤'];
+ return[`在鍵盤按 <b>${mac?'⌘ Command':'Ctrl'}</b> + <b>D</b>`,'跳出視窗後按<b>完成</b>','或點網址列右邊的 <b>☆</b> 星星'];
+}
+function openFav(){
+ $('favSteps').innerHTML=favSteps().map(t=>`<li>${t}</li>`).join('');
+ $('favUrl').value=location.origin+location.pathname;$('dlgFav').showModal();
+ try{localStorage.setItem(FAV_LS,'1')}catch(e){}$('favBar').hidden=true;
+}
+$('btnFav').addEventListener('click',openFav);
+$('favBarGo').addEventListener('click',openFav);
+$('favBarNo').addEventListener('click',()=>{$('favBar').hidden=true;try{localStorage.setItem(FAV_LS,'1')}catch(e){}});
+$('favCopy').addEventListener('click',async()=>{const u=$('favUrl');try{await navigator.clipboard.writeText(u.value);toast('網址已複製')}catch(e){u.select();toast('請長按或按 Ctrl+C 複製')}});
+try{if(!localStorage.getItem(FAV_LS)&&!matchMedia('(display-mode: standalone)').matches)$('favBar').hidden=false}catch(e){}
 /* 回到最上面 */
 $('toTop').addEventListener('click',()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
 addEventListener('scroll',()=>$('toTop').classList.toggle('show',scrollY>300),{passive:true});
