@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>班級網頁</title>
-<!-- 版本 v1.25（2026-12-21） -->
+<!-- 版本 v1.28（2026-12-23） -->
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -32,6 +32,7 @@ textarea{min-height:90px;resize:vertical}
 .card h2 .act{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 button{white-space:nowrap}
 .tt-only{display:none!important}
+body:not(.teacher) .t-only{display:none!important}
 body.ttedit .tt-only{display:revert!important}
 body.ttedit .tt-hide{display:none!important}
 .muted{color:var(--muted);font-size:14px}
@@ -62,9 +63,10 @@ nav.top button{flex:none}
 <nav class="top"><div class="wrap">
   <a href="#contact">聯絡簿</a><a href="#posts">教養資訊</a><a href="#timetable">功課表</a><a href="#dict">查字典</a>
   <span class="sp"></span>
-  <button class="ghost small" data-open="dlgBanner">換橫幅</button>
-  <button class="ghost small" data-open="dlgBg">換背景</button>
-  <button class="small" data-open="dlgSave">儲存／發布</button>
+  <button class="ghost small t-only" data-open="dlgBanner">換橫幅</button>
+  <button class="ghost small t-only" data-open="dlgBg">換背景</button>
+  <button class="small t-only" data-open="dlgSave">儲存／發布</button>
+  <button class="small danger t-only" id="btnLock" title="隱藏修改按鈕">🔒 鎖定</button>
 </div></nav>
 
 <style>
@@ -93,10 +95,20 @@ nav.top button{flex:none}
 .ops button,.ops2 button,.ev button{background:transparent;color:var(--muted);border:1px solid var(--line);min-height:30px;padding:2px 10px;font-size:13px}
 .ops button:hover,.ops2 button:hover,.ev button:hover{background:#eef2f6;color:var(--ink)}
 </style>
+<style>
+.album{display:flex;align-items:center;gap:14px;margin-top:18px;padding:14px 18px;border-radius:var(--radius);background:#1d2f4b;color:#fff;text-decoration:none;box-shadow:0 2px 14px rgba(0,0,0,.12)}
+.album .ic{flex:none;width:46px;height:46px;border-radius:10px;background:#f2b632;display:grid;place-items:center;font-size:26px}
+.album b{display:block;font-size:19px;line-height:1.3}
+.album small{display:block;color:#c9d6ea;font-size:14px}
+.album .go{margin-left:auto;flex:none;background:#f2b632;color:#1d2f4b;font-weight:700;border-radius:999px;padding:8px 16px;white-space:nowrap}
+.album:hover .go{background:#ffc94d}
+@media(max-width:600px){.album{padding:12px;gap:10px}.album .go{padding:6px 12px;font-size:15px}.album b{font-size:17px}}
+</style>
+<div class="wrap"><a class="album" href="album-upload.html"><span class="ic">📷</span><span><b>畢業紀念冊照片上傳</b><small>原檔存到老師的雲端硬碟，只有老師和您看得到</small></span><span class="go">去上傳 →</span></a></div>
 <div class="wrap layout">
 <main>
 <section class="card" id="contact">
-  <h2><span class="tag"></span>聯絡簿<span class="act"><span class="zoom"><button type="button" id="btnZoom" title="點一下放大一級；點網頁其他地方還原">🔍 放大</button><input type="range" id="zoomRange" min="1" max="4" step="0.25" value="1" aria-label="放大倍數"><output id="zoomOut">1×</output></span><button class="small" id="btnAddContact">＋ 新增今天</button></span></h2>
+  <h2><span class="tag"></span>聯絡簿<span class="act"><span class="zoom"><button type="button" id="btnZoom" title="點一下放大一級；點網頁其他地方還原">🔍 放大</button><input type="range" id="zoomRange" min="1" max="4" step="0.25" value="1" aria-label="放大倍數"><output id="zoomOut">1×</output></span><button class="small t-only" id="btnAddContact">＋ 新增今天</button></span></h2>
   <div id="contactToday"></div>
   <details class="hist" open><summary>過去的聯絡簿</summary><div id="contactHist"></div></details>
 </section>
@@ -123,7 +135,7 @@ nav.top button{flex:none}
 @media(max-width:600px){.post .yt,.lk{width:100%}}
 </style>
 <section class="card" id="posts">
-  <h2><span class="tag"></span>教養資訊<span class="act"><button class="small" id="btnAddPost">＋ 新增資訊</button></span></h2>
+  <h2><span class="tag"></span>教養資訊<span class="act"><button class="small t-only" id="btnAddPost">＋ 新增資訊</button></span></h2>
   <div class="posts" id="postList"></div>
 </section>
 
@@ -164,7 +176,7 @@ i svg{width:1.15em;height:1.15em;vertical-align:-.2em}
 .ttbar input{width:9em}
 </style>
 <section class="card" id="timetable">
-  <h2><span class="tag"></span>功課表<span class="act"><button class="small tt-hide" id="btnTTEdit">修改</button><button class="small tt-only" id="btnTTSave">儲存</button></span></h2>
+  <h2><span class="tag"></span>功課表<span class="act"><button class="small tt-hide t-only" id="btnTTEdit">修改</button><button class="small tt-only" id="btnTTSave">儲存</button></span></h2>
   <div class="tt-only">
     <p class="muted" style="margin:0 0 8px">把右邊的課程<b>拖到</b>格子裡；手機可以先點一下課程，再點格子。把格子裡的課拖到「🗑 移除」就能清掉。</p>
     <div class="ttbar">
@@ -205,7 +217,7 @@ aside .card h2{font-size:19px}
     <div class="muted">開啟英漢字典</div>
   </section>
   <section class="card">
-    <h2><span class="tag"></span>重要日子<span class="act"><button class="small" id="btnAddEv">＋ 新增</button></span></h2>
+    <h2><span class="tag"></span>重要日子<span class="act"><button class="small t-only" id="btnAddEv">＋ 新增</button></span></h2>
     <div id="evList"></div>
   </section>
 </aside>
@@ -214,7 +226,7 @@ aside .card h2{font-size:19px}
 <style>
 footer{text-align:center;padding:22px 16px 40px;color:var(--muted);font-size:14px}
 footer span{background:var(--card);padding:6px 14px;border-radius:999px}
-footer .ver{margin-top:10px;font-size:13px;opacity:.75}
+footer .ver{margin-top:10px;font-size:13px;opacity:.75;user-select:none;-webkit-user-select:none}
 dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);box-shadow:0 20px 60px rgba(0,0,0,.3)}
 dialog::backdrop{background:rgba(20,30,40,.45)}
 dialog form{padding:20px}
@@ -283,7 +295,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-w
 </form></dialog>
 
 <dialog id="dlgSave"><form method="dialog">
-  <h3>儲存／發布</h3>
+  <h3>老師設定／發布</h3>
   <p class="muted" style="margin-top:0">你在這台電腦上的修改已自動暫存。要讓家長和學生看到，請選一種方式發布：</p>
   <p id="autoNote" style="margin:0 0 6px;padding:8px 12px;border-radius:10px;background:#e4f6e8;color:#22703a;font-size:14px"></p>
   <label>方法一：下載 data.json，再自己上傳到 GitHub 取代舊檔</label>
@@ -297,6 +309,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-w
   <div style="display:flex;gap:6px;flex-wrap:wrap">
     <label class="ghost" style="margin:0;display:inline-block;padding:9px 16px;border-radius:10px;background:#eef2f6;cursor:pointer">匯入 data.json<input type="file" id="inImport" accept=".json,application/json" hidden></label>
     <button type="button" class="danger" id="btnDiscard">放棄本機修改</button>
+    <button type="button" class="danger" id="btnLogout">登出老師模式</button>
   </div>
   <div class="row"><button value="ok" class="ghost">關閉</button></div>
 </form></dialog>
@@ -308,6 +321,15 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-w
 #toTop svg{width:30px;height:30px}
 </style>
 <button type="button" id="toTop" aria-label="回到最上面" title="回到最上面"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l-8 8h5v8h6v-8h5z" fill="#ffd400"/></svg></button>
+<dialog id="dlgLock"><form method="dialog" onsubmit="return false">
+  <h3 id="lockTitle">輸入老師密碼</h3>
+  <p class="muted" id="lockHint" style="margin-top:0"></p>
+  <input type="password" id="pin1" inputmode="numeric" autocomplete="off" placeholder="老師密碼">
+  <div id="pin2Row" hidden><input type="password" id="pin2" inputmode="numeric" autocomplete="off" placeholder="再輸入一次" style="margin-top:6px"></div>
+  <div id="lockMsg" style="color:#b3261e;min-height:1.5em;margin-top:6px;font-size:15px"></div>
+  <div id="forgotRow" hidden><label for="forgotTok">貼上 GitHub Token 來重設密碼</label><input type="password" id="forgotTok" autocomplete="off"><button type="button" class="small" id="btnForgotOk" style="margin-top:6px">確認</button></div>
+  <div class="row"><button type="button" class="ghost small" id="btnForgot" style="margin-right:auto">忘記密碼</button><button type="button" class="ghost" onclick="this.closest('dialog').close()">取消</button><button type="button" id="btnUnlock">進入</button></div>
+</form></dialog>
 <div class="toast" id="toast"></div>
 
 <style>
@@ -349,7 +371,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+
 const WEEK='日一二三四五六';
 const fmtDate=s=>{if(!s)return'';const [y,m,d]=s.split('-').map(Number);const w=new Date(y,m-1,d).getDay();return `${m}/${d}（${WEEK[w]}）`};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const VERSION='v1.25',VERSION_DATE='2026-12-21';
+const VERSION='v1.28',VERSION_DATE='2026-12-23';
 const LS='classSite.draft', LSGH='classSite.github';
 
 /* 字典網址：{q} 會換成查詢的字 */
@@ -451,8 +473,8 @@ function renderContacts(){
  const list=[...data.contacts].sort((a,b)=>b.date.localeCompare(a.date));
  const [first,...rest]=list;
  $('contactToday').innerHTML=first?`<div class="today"><div class="d">${fmtDate(first.date)}${first.date===today()?'　今天':''}</div>${itemsHtml(first.items)}${first.note?`<div class="note">${esc(first.note)}</div>`:''}
-  <div class="ops2"><button class="small ghost" data-ce="${first.id}">修改</button> <button class="small danger" data-cd="${first.id}">刪除</button></div></div>`:'<p class="muted">還沒有聯絡簿。</p>';
- $('contactHist').innerHTML=rest.length?rest.map(c=>`<div class="hrow"><div class="d">${fmtDate(c.date)}</div><div class="b">${itemsHtml(c.items).replace('class="items"','')}${c.note?`<div class="note">${esc(c.note)}</div>`:''}</div><div class="ops"><button class="small ghost" data-ce="${c.id}">改</button><button class="small danger" data-cd="${c.id}">刪</button></div></div>`).join(''):'<p class="muted">沒有更早的紀錄。</p>';
+  <div class="ops2 t-only"><button class="small ghost" data-ce="${first.id}">修改</button> <button class="small danger" data-cd="${first.id}">刪除</button></div></div>`:'<p class="muted">還沒有聯絡簿。</p>';
+ $('contactHist').innerHTML=rest.length?rest.map(c=>`<div class="hrow"><div class="d">${fmtDate(c.date)}</div><div class="b">${itemsHtml(c.items).replace('class="items"','')}${c.note?`<div class="note">${esc(c.note)}</div>`:''}</div><div class="ops t-only"><button class="small ghost" data-ce="${c.id}">改</button><button class="small danger" data-cd="${c.id}">刪</button></div></div>`).join(''):'<p class="muted">沒有更早的紀錄。</p>';
 }
 let editing={};
 function openContact(id){
@@ -486,7 +508,7 @@ function renderPosts(){
   return `<article class="post"><div class="d">${fmtDate(p.date)}</div><h3 data-pt="${p.id}">${esc(noTitle(p.title)&&(id||web)?'':p.title)}</h3>
   ${media}
   <div class="body" data-pb="${p.id}">${esc(p.body)}</div>
-  <div class="ops2"><button class="small ghost" data-pe="${p.id}">修改</button> <button class="small danger" data-pd="${p.id}">刪除</button></div></article>`}).join(''):'<p class="muted">目前沒有資訊。</p>';
+  <div class="ops2 t-only"><button class="small ghost" data-pe="${p.id}">修改</button> <button class="small danger" data-pd="${p.id}">刪除</button></div></article>`}).join(''):'<p class="muted">目前沒有資訊。</p>';
  /* 舊資料沒有標題時，自動補上 */
  for(const p of list){if(!noTitle(p.title)||!(ytId(p.yt)||isWeb(p.yt)))continue;linkInfo(p.yt).then(info=>{if(!info)return;const h=document.querySelector(`[data-pt="${p.id}"]`);if(h)h.textContent=info.title;const b=document.querySelector(`[data-pb="${p.id}"]`);if(b&&!p.body.trim())b.textContent=info.body})}
 }
@@ -612,7 +634,7 @@ document.addEventListener('pointercancel',()=>{if(drag?.el)drag.el.remove();drag
 function renderEvents(){
  const t=new Date(today());
  const list=[...data.events].sort((a,b)=>a.date.localeCompare(b.date));
- $('evList').innerHTML=list.length?list.map(ev=>{const n=Math.round((new Date(ev.date)-t)/864e5);return `<div class="ev"><div class="n">${n>0?n:n===0?'今':'✓'}</div><div class="t">${esc(ev.title)}<small><span class="nw">${fmtDate(ev.date)}</span> <span class="nw">${n>0?'· 還有 '+n+' 天':n===0?'· 就是今天':'· 已過'}</span></small></div><button class="small ghost" data-ed="${ev.id}">刪</button></div>`}).join(''):'<p class="muted" style="margin:0">尚未設定。</p>';
+ $('evList').innerHTML=list.length?list.map(ev=>{const n=Math.round((new Date(ev.date)-t)/864e5);return `<div class="ev"><div class="n">${n>0?n:n===0?'今':'✓'}</div><div class="t">${esc(ev.title)}<small><span class="nw">${fmtDate(ev.date)}</span> <span class="nw">${n>0?'· 還有 '+n+' 天':n===0?'· 就是今天':'· 已過'}</span></small></div><button class="small ghost t-only" data-ed="${ev.id}">刪</button></div>`}).join(''):'<p class="muted" style="margin:0">尚未設定。</p>';
 }
 $('dlgEv').addEventListener('close',()=>{if($('dlgEv').returnValue!=='ok'||!$('inEDate').value)return;data.events.push({id:uid(),date:$('inEDate').value,title:$('inETitle').value.trim()||'重要日子'});save()});
 
@@ -685,10 +707,64 @@ $('btnGh').addEventListener('click',async()=>{
  clearTimeout(pubTimer);
  $('btnGh').disabled=true;$('btnGh').textContent='上傳中…';
  await publish(true);
- $('btnGh').disabled=false;$('btnGh').textContent='存到 GitHub';updateAutoNote();
+ $('btnGh').disabled=false;$('btnGh').textContent='存到 GitHub';updateAutoNote();setTeacher(true);
 });
 function updateAutoNote(){$('autoNote').textContent=ghCfg()?'✓ 這台電腦已開啟自動發布：每次修改後約 3 秒會自動存到 GitHub。':'設定好 Token 並按一次「存到 GitHub」後，這台電腦之後的修改都會自動發布。'}
 updateAutoNote();if(ghCfg())pubState('idle');
+/* ---------- 老師模式：Token 留在電腦上，但要輸入老師密碼才會出現修改按鈕 ---------- */
+const LSPIN='classSite.pin',isTeacher=()=>!!ghCfg();
+let unlocked=false,idleTimer;
+const IDLE_MIN=10; /* 幾分鐘沒動作自動鎖定 */
+function setTeacher(on){unlocked=!!on;document.body.classList.toggle('teacher',unlocked);if(!unlocked){document.body.classList.remove('ttedit');document.querySelectorAll('dialog[open]').forEach(d=>{if(d.id!=='dlgLock')d.close()})}bumpIdle()}
+function bumpIdle(){clearTimeout(idleTimer);if(unlocked)idleTimer=setTimeout(()=>{setTeacher(false);toast('閒置太久，已自動鎖定',3500)},IDLE_MIN*60000)}
+for(const ev of ['pointerdown','keydown'])addEventListener(ev,()=>{if(unlocked)bumpIdle()},{passive:true});
+async function pinHash(p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('classSite-pin:'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const pinSaved=()=>{try{return localStorage.getItem(LSPIN)}catch(e){return null}};
+function openLock(){
+ if(unlocked){toast('已經是老師模式');return}
+ if(!isTeacher()){setTeacher(true);$('dlgSave').showModal();setTimeout(()=>$('ghRepo').focus(),50);return} /* 還沒設定 Token：直接進設定 */
+ const first=!pinSaved();
+ $('lockTitle').textContent=first?'設定老師密碼':'輸入老師密碼';
+ $('lockHint').textContent=first?'第一次使用，請設定一組 4 位數以上的密碼。之後要改網頁時都要輸入它。':'輸入密碼後才會出現修改按鈕；離開或閒置 '+IDLE_MIN+' 分鐘會自動鎖定。';
+ $('pin2Row').hidden=!first;$('pin1').value='';$('pin2').value='';$('lockMsg').textContent='';
+ $('dlgLock').showModal();setTimeout(()=>$('pin1').focus(),50);
+}
+async function doUnlock(){
+ const p=$('pin1').value.trim(),first=!pinSaved();
+ if(p.length<4){$('lockMsg').textContent='密碼至少 4 位';return}
+ if(first){
+  if(p!==$('pin2').value.trim()){$('lockMsg').textContent='兩次輸入的密碼不一樣';return}
+  try{localStorage.setItem(LSPIN,await pinHash(p))}catch(e){}
+ }else if(await pinHash(p)!==pinSaved()){$('lockMsg').textContent='密碼錯誤';$('pin1').value='';$('pin1').focus();return}
+ $('dlgLock').close();setTeacher(true);toast('已進入老師模式，用完請按「🔒 鎖定」',3500);
+}
+$('btnUnlock').addEventListener('click',doUnlock);
+$('dlgLock').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();e.stopPropagation();if(e.target.id==='forgotTok')$('btnForgotOk').click();else doUnlock()}});
+$('btnForgot').addEventListener('click',()=>{
+ /* 忘記密碼：要重新貼上 Token 才能重設，學生沒有 Token 就改不了 */
+  $('lockMsg').textContent='';$('forgotRow').hidden=false;$('forgotTok').focus();
+});
+$('btnForgotOk').addEventListener('click',()=>{
+ const g=ghCfg();if(g&&$('forgotTok').value.trim()===g.token){try{localStorage.removeItem(LSPIN)}catch(e){}$('forgotRow').hidden=true;$('forgotTok').value='';openLock();$('lockMsg').textContent='Token 正確，請設定新密碼'}else $('lockMsg').textContent='Token 不正確';
+});
+$('btnLock').addEventListener('click',()=>{setTeacher(false);toast('已鎖定，修改按鈕已隱藏')});
+setTeacher(false);
+function enterSetup(){openLock()}
+/* 進入方式一：網址後面加 #teacher */
+function checkHash(){if(location.hash==='#teacher'){history.replaceState(null,'',location.pathname+location.search);enterSetup()}}
+addEventListener('hashchange',checkHash);
+/* 進入方式二：連點網頁最下方的版本號 5 下 */
+let verTaps=0,verTimer;
+$('ver').addEventListener('click',()=>{verTaps++;clearTimeout(verTimer);verTimer=setTimeout(()=>verTaps=0,1500);if(verTaps>=5){verTaps=0;enterSetup()}});
+$('btnLogout').addEventListener('click',e=>{
+ const b=e.currentTarget;
+ if(!b.dataset.sure){b.dataset.sure=1;b.textContent='再按一次確定登出';setTimeout(()=>{delete b.dataset.sure;b.textContent='登出老師模式'},3000);return}
+ try{localStorage.removeItem(LSGH);localStorage.removeItem(LS);localStorage.removeItem(LSPIN)}catch(err){}
+ $('ghToken').value='';clearTimeout(pubTimer);setTeacher(false);pubState('idle');updateAutoNote();$('dlgSave').close();
+ if(pub){data=structuredClone(pub);render()}
+ document.body.classList.remove('ttedit');
+ toast('已登出老師模式，這台電腦看不到修改按鈕了',3500);
+});
 $('inImport').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{data=migrate({...structuredClone(DEFAULT),...JSON.parse(await f.text())});save();toast('已匯入')}catch(err){toast('這不是正確的 data.json')}e.target.value=''});
 $('btnDiscard').addEventListener('click',()=>{if(!pub){toast('找不到線上版本');return}try{localStorage.removeItem(LS)}catch(e){}data=structuredClone(pub);render();toast('已恢復成線上版本')});
 
@@ -780,8 +856,9 @@ async function boot(){
  $('ver').textContent=`網頁版本 ${VERSION}（${VERSION_DATE}）`;
  render();tick();setInterval(tick,15000);
  try{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});if(r.ok){pub=migrate({...structuredClone(DEFAULT),...await r.json()});data=structuredClone(pub)}}catch(e){}
- try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d&&(!pub||d.updatedAt>(pub.updatedAt||0))){data=migrate({...structuredClone(DEFAULT),...d});if(pub)toast('顯示的是這台電腦上尚未發布的修改')}}catch(e){}
+ try{const d=isTeacher()?JSON.parse(localStorage.getItem(LS)||'null'):null;if(d&&(!pub||d.updatedAt>(pub.updatedAt||0))){data=migrate({...structuredClone(DEFAULT),...d});if(pub)toast('顯示的是這台電腦上尚未發布的修改')}}catch(e){}
  render();
+ checkHash();
 }
 boot();
 }

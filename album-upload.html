@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>畢業紀念冊照片上傳</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--ink:#1d2f4b;--soft:#5a6980;--line:#cfd8e4;--bg:#eef3f8;--card:#fff;--go:#1f5fa8;--sun:#f2b632;--bad:#b3321f;--good:#1e7547}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px 16px 40px}
+.notice{background:var(--ink);color:#fff;padding:18px 16px}
+.notice>div{max-width:608px;margin:0 auto}
+.notice h2{margin:0 0 6px;font-size:19px;line-height:1.45}
+.notice ul{margin:0;padding-left:1.2em}
+.notice b{color:var(--sun)}
+h1{font-size:27px;line-height:1.3;margin:14px 0 2px;text-wrap:balance}
+.class{margin:0 0 16px;color:var(--soft)}
+section{background:var(--card);border-radius:12px;padding:18px 16px;margin-bottom:16px}
+h3{margin:0 0 10px;font-size:20px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.tabs button{background:#fff;color:var(--ink);border:2px solid var(--line);padding:10px 4px;font-size:16px}
+.tabs button[aria-pressed=true]{border-color:var(--go);background:#e6effa;color:var(--go)}
+label{display:block;font-weight:700;margin-bottom:14px}
+label small{display:block;font-weight:400;color:var(--soft);font-size:15px}
+input:not([type=file]){display:block;width:100%;margin-top:4px;padding:11px 12px;font:inherit;color:inherit;background:#fff;border:2px solid var(--line);border-radius:8px}
+button,.pick{display:block;width:100%;min-height:48px;padding:12px;border:0;border-radius:8px;background:var(--go);color:#fff;font-weight:700;font-size:18px;line-height:1.4;font-family:inherit;text-align:center;cursor:pointer}
+button:disabled{background:#8d9cb0;cursor:default}
+button:focus-visible,input:focus-visible,.pick:focus-within{outline:3px solid var(--sun);outline-offset:2px}
+.pick{background:#fff;color:var(--go);border:2px dashed var(--go);margin-bottom:12px}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+.msg{margin:12px 0 0;font-weight:700}
+.bad{color:var(--bad)}.good{color:var(--good)}
+.row{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.row img,.row .ph{width:64px;height:64px;flex:none;object-fit:cover;border-radius:6px;background:var(--bg)}
+.row>div:last-child{min-width:0;flex:1;font-size:16px;line-height:1.45}
+.fn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.me button{width:auto;min-height:44px;padding:6px 14px;font-size:16px;background:#fff;color:var(--go);border:2px solid var(--line);flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.tile{padding:0;background:none;color:var(--ink);font-weight:400;font-size:14px;text-align:left;min-height:0}
+.tile .box{display:grid;place-items:center;aspect-ratio:1;background:var(--bg);border-radius:8px;overflow:hidden;color:var(--soft);text-align:center;margin-bottom:4px}
+.tile img{width:100%;height:100%;object-fit:cover}
+dialog{border:0;border-radius:12px;padding:14px;max-width:min(94vw,900px);color:var(--ink)}
+dialog::backdrop{background:rgba(15,25,42,.75)}
+dialog img{display:block;max-width:100%;max-height:68vh;margin:0 auto 12px}
+dialog p{margin:8px 0 14px}
+footer a{color:var(--go)}
+footer{text-align:center;color:var(--soft);font-size:14px}
+</style>
+</head>
+<body>
+<div class="notice"><div>
+  <h2>照片會傳到老師的 Google 雲端硬碟</h2>
+  <ul>
+    <li>以<b>原檔</b>儲存，不會壓縮，供製作畢業紀念冊使用。</li>
+    <li>只有老師和您看得到，<b>其他家長看不到</b>。</li>
+    <li>您不需要登入 Google 帳號。</li>
+  </ul>
+</div></div>
+<main>
+  <h1>畢業紀念冊照片上傳</h1>
+  <p class="class" id="className"></p>
+
+  <section id="loginBox">
+    <div class="tabs">
+      <button type="button" id="tabNew" aria-pressed="true">第一次使用</button>
+      <button type="button" id="tabOld" aria-pressed="false">已設定過密碼</button>
+    </div>
+    <form id="loginForm" novalidate>
+      <label>座號<input id="seat" type="number" inputmode="numeric" min="1"></label>
+      <label class="new">孩子的姓名<input id="name" autocomplete="off" maxlength="20"></label>
+      <label class="new">班級通關碼<small>老師在班級群組公布的通關碼</small><input id="code" autocomplete="off" autocapitalize="off"></label>
+      <label><span id="pwLabel">自己設一組密碼</span><small class="new">6 到 12 位數字，之後用來查看自己傳的照片</small><input id="pw" type="password" inputmode="numeric" maxlength="12" autocomplete="off"></label>
+      <button id="loginBtn">開始上傳</button>
+      <p class="msg bad" id="loginMsg" role="alert" hidden></p>
+    </form>
+  </section>
+
+  <div id="app" hidden>
+    <section>
+      <div class="me"><strong id="meName"></strong><button type="button" id="logout">登出</button></div>
+      <h3>選擇照片</h3>
+      <p style="margin:0 0 12px">請選手機拍的原始照片，每張需大於 <span id="minMB"></span>MB。截圖，或從 LINE、臉書存下來的照片通常太小。</p>
+      <label class="pick">從手機選照片<input id="files" type="file" accept="image/*" multiple></label>
+      <div id="queue"></div>
+      <button type="button" id="send" hidden></button>
+      <p class="msg" id="sendMsg" role="status" hidden></p>
+    </section>
+    <section>
+      <h3>我傳過的照片<span id="count"></span></h3>
+      <p id="empty" style="margin:0">還沒有上傳照片。</p>
+      <div class="grid" id="mine"></div>
+    </section>
+  </div>
+  <footer><a href="./">回班級網頁</a>　<span id="ver"></span></footer>
+</main>
+<dialog id="view"><p id="viewMsg"></p><img id="viewImg" alt="" hidden><button type="button" id="viewClose">關閉</button></dialog>
+
+<script>
+// ===== 設定 =====
+var API_URL = 'https://script.google.com/macros/s/AKfycbxFHMVbLzet-QtlRIurur8oRHvkRLvPb3MvyYQSDoABxeatJAdqJsYHpMAQnYxMMm210A/exec';
+// 張數與大小限制要和 Code.gs 的 CONFIG 一致
+var CFG = { className: '大成國小 六年14班', maxSeat: 40, minMB: 1, maxMB: 20, version: 'v1.0' };
+// ================
+var $ = function (id) { return document.getElementById(id); };
+var MB = 1024 * 1024, isNew = true, token = '', queue = [], busy = false, seq = 0;
+
+$('className').textContent = CFG.className;
+$('minMB').textContent = CFG.minMB;
+$('ver').textContent = CFG.version;
+$('seat').max = CFG.maxSeat;
+
+async function call(fn) {
+  if (API_URL.indexOf('https://') !== 0) return { ok: false, msg: '這個頁面還沒有設定完成，請通知老師。' };
+  // 用 text/plain 送出，Apps Script 才能接受跨網站的請求
+  var res = await fetch(API_URL, {
+    method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ fn: fn, args: [].slice.call(arguments, 1) })
+  });
+  if (!res.ok) throw new Error(res.status);
+  return res.json();
+}
+function say(el, text, cls) { el.textContent = text || ''; el.hidden = !text; el.className = 'msg ' + (cls || ''); }
+function size(n) { return n < MB ? Math.ceil(n / 1024) + "KB" : (n / MB).toFixed(1) + 'MB'; }
+function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+
+function mode(n) {
+  isNew = n;
+  $('tabNew').setAttribute('aria-pressed', n);
+  $('tabOld').setAttribute('aria-pressed', !n);
+  document.querySelectorAll('.new').forEach(function (e) { e.hidden = !n; });
+  $('pwLabel').textContent = n ? '自己設一組密碼' : '密碼';
+  $('loginBtn').textContent = n ? '開始上傳' : '登入';
+  say($('loginMsg'), '');
+}
+$('tabNew').onclick = function () { mode(true); };
+$('tabOld').onclick = function () { mode(false); };
+
+$('loginForm').onsubmit = function (e) {
+  e.preventDefault();
+  if ($('loginBtn').disabled) return;
+  var label = $('loginBtn').textContent, s = $('seat').value, p = $('pw').value;
+  $('loginBtn').disabled = true; $('loginBtn').textContent = '請稍候…'; say($('loginMsg'), '');
+  (isNew ? call('register', s, $('name').value, $('code').value, p) : call('login', s, p)).then(function (r) {
+    if (!r.ok) return say($('loginMsg'), r.msg, 'bad');
+    token = r.token; $('pw').value = '';
+    $('meName').textContent = r.seat + ' 號　' + r.name;
+    $('loginBox').hidden = true; $('app').hidden = false;
+    loadMine();
+  }).catch(function () { say($('loginMsg'), '連線失敗，請再試一次。', 'bad'); })
+    .then(function () { $('loginBtn').disabled = false; $('loginBtn').textContent = label; });
+};
+
+function leave(msg) {
+  seq++; token = ''; busy = false;
+  queue.forEach(function (q) { URL.revokeObjectURL(q.url); });
+  queue = []; drawQueue(); say($('sendMsg'), '');
+  $('mine').textContent = ''; $('count').textContent = '';
+  $('app').hidden = true; $('loginBox').hidden = false;
+  mode(false); if (msg) say($('loginMsg'), msg, 'bad');
+}
+$('logout').onclick = function () { leave(); };
+
+$('files').onchange = function () {
+  [].forEach.call(this.files, function (f) {
+    if (queue.some(function (q) { return q.f.name === f.name && q.f.size === f.size && q.f.lastModified === f.lastModified; })) return;
+    var q = { f: f, url: URL.createObjectURL(f), st: 'wait', msg: '' };
+    if (f.size <= CFG.minMB * MB) { q.st = 'skip'; q.msg = '檔案太小，請改選原始照片'; }
+    else if (f.size > CFG.maxMB * MB) { q.st = 'skip'; q.msg = '超過 ' + CFG.maxMB + 'MB，無法上傳'; }
+    queue.push(q);
+  });
+  this.value = ''; say($('sendMsg'), ''); drawQueue();
+};
+
+function drawQueue() {
+  var box = $('queue'); box.textContent = '';
+  queue.forEach(function (q) {
+    var row = el('div', 'row'), img = el('img'), info = el('div');
+    img.alt = ''; img.onerror = function () { img.replaceWith(el('div', 'ph')); }; img.src = q.url;
+    info.append(el('div', 'fn', q.f.name));
+    var t = { wait: '等待上傳', up: '上傳中…', skip: q.msg, err: q.msg }[q.st];
+    info.append(el('div', q.st === 'skip' || q.st === 'err' ? 'bad' : '', size(q.f.size) + '　' + t));
+    row.append(img, info); box.append(row);
+  });
+  var n = queue.filter(function (q) { return q.st === 'wait' || q.st === 'err'; }).length;
+  $('send').hidden = !n && !busy;
+  $('send').disabled = busy; $('files').disabled = busy; $('logout').disabled = busy;
+  if (!busy) $('send').textContent = '上傳 ' + n + ' 張照片';
+}
+
+function read(f) {
+  return new Promise(function (ok, no) {
+    var r = new FileReader();
+    r.onload = function () { ok(r.result.slice(r.result.indexOf(',') + 1)); };
+    r.onerror = no; r.readAsDataURL(f);
+  });
+}
+
+$('send').onclick = async function () {
+  if (busy) return;
+  var todo = queue.filter(function (q) { return q.st === 'wait' || q.st === 'err'; }), done = 0, dup = 0;
+  busy = true;
+  for (var i = 0; i < todo.length; i++) {
+    var q = todo[i]; q.st = 'up';
+    $('send').textContent = '上傳中（' + (i + 1) + ' / ' + todo.length + '），請不要關閉';
+    drawQueue();
+    try {
+      var r = await call('uploadPhoto', token, await read(q.f));
+      if (r.expired) return leave(r.msg);
+      if (!r.ok) { q.st = 'err'; q.msg = r.msg; }
+      else if (r.photo.size !== q.f.size) { q.st = 'err'; q.msg = '檔案大小不符，請通知老師'; }
+      else { r.dup ? dup++ : done++; queue.splice(queue.indexOf(q), 1); URL.revokeObjectURL(q.url); }
+    } catch (e) { q.st = 'err'; q.msg = '沒有傳成功，請再按一次上傳'; }
+  }
+  busy = false; drawQueue();
+  var bad = queue.filter(function (q) { return q.st === 'err'; }).length, t = [];
+  if (done) t.push('已上傳 ' + done + ' 張，謝謝您！');
+  if (dup) t.push(dup + ' 張之前已經傳過。');
+  if (bad) t.push(bad + ' 張沒有成功。');
+  say($('sendMsg'), t.join(''), bad ? 'bad' : 'good');
+  if (done || dup) loadMine();
+};
+
+async function loadMine() {
+  var run = ++seq, r;
+  try { r = await call('myPhotos', token); } catch (e) { r = { ok: false, msg: '照片清單讀取失敗，請重新整理。' }; }
+  if (run !== seq) return;
+  if (r.expired) return leave(r.msg);
+  $('mine').textContent = '';
+  $('empty').hidden = r.ok && r.photos.length > 0;
+  $('empty').textContent = r.ok ? '還沒有上傳照片。' : r.msg;
+  if (!r.ok) return;
+  $('count').textContent = r.photos.length ? '（' + r.photos.length + ' 張）' : '';
+  var jobs = r.photos.map(function (p) {
+    var b = el('button', 'tile'), box = el('div', 'box', '載入中'); b.type = 'button';
+    b.append(box, el('div', 'fn', p.name), el('div', '', size(p.size)));
+    b.onclick = function () { show(p); };
+    $('mine').append(b);
+    return { p: p, b: b, box: box };
+  });
+  for (var i = 0; i < jobs.length; i++) {
+    var j = jobs[i], t;
+    try { t = await call('getPhoto', token, j.p.id, false); } catch (e) { t = {}; }
+    if (run !== seq) return;
+    if (t.expired) return leave(t.msg);
+    if (t.gone) { j.box.textContent = '老師已移除'; j.b.disabled = true; j.b.style.background = 'none'; }
+    else if (t.src) { var im = el('img'); im.alt = j.p.name; im.src = t.src; j.box.replaceChildren(im); }
+    else j.box.textContent = '已上傳，點一下查看';
+  }
+}
+
+var viewing = 0;
+async function show(p) {
+  var v = ++viewing, r;
+  $('viewImg').hidden = true; $('viewImg').removeAttribute('src');
+  $('viewMsg').textContent = '原圖載入中…'; $('view').showModal();
+  try { r = await call('getPhoto', token, p.id, true); } catch (e) { r = {}; }
+  if (v !== viewing) return;
+  if (r.expired) { $('view').close(); return leave(r.msg); }
+  if (!r.src) { $('viewMsg').textContent = r.gone ? '老師已移除這張照片。' : '原圖太大或暫時讀不到，但照片已經存好了。'; return; }
+  $('viewImg').onerror = function () { $('viewMsg').textContent = '這支手機無法顯示此格式，但照片已經存好了。'; $('viewImg').hidden = true; };
+  $('viewImg').alt = p.name; $('viewImg').src = r.src; $('viewImg').hidden = false;
+  $('viewMsg').textContent = p.name + '　' + size(p.size);
+}
+$('viewClose').onclick = function () { $('view').close(); };
+$('view').onclose = function () { viewing++; $('viewImg').removeAttribute('src'); };
+mode(true);
+</script>
+</body>
+</html>
