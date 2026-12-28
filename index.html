@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>班級網頁</title>
-<!-- 版本 v1.35（2026-12-28） -->
+<!-- 版本 v1.36（2026-12-28） -->
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -111,7 +111,16 @@ nav.top button{flex:none}
 .items li{margin:2px 0}
 .note{margin-top:8px;color:var(--muted);white-space:pre-wrap}
 .hist{margin-top:14px}
-.hist summary{cursor:pointer;font-weight:500;padding:6px 0}
+.hist summary{cursor:pointer;font-weight:500;padding:10px 14px;list-style:none;display:flex;align-items:center;gap:8px;background:#f1f4f8;border-radius:10px;user-select:none}
+.hist summary::-webkit-details-marker{display:none}
+.hist summary:hover{background:#e6ebf2}
+.hist summary .arw{font-size:12px;transition:transform .15s;color:var(--muted)}
+.hist[open] summary .arw{transform:rotate(90deg)}
+.hist summary .cnt{color:var(--muted);font-weight:400;font-size:.9em}
+.hist summary .hint{margin-left:auto;color:var(--muted);font-weight:400;font-size:.85em}
+.hist summary .hint::after{content:"點一下打開"}
+.hist[open] summary .hint::after{content:"點一下收起"}
+.hist[open] summary{margin-bottom:6px}
 .hrow{display:flex;gap:12px;padding:8px 0;border-top:1px dashed var(--line);align-items:flex-start}
 .hrow .d{flex:none;width:7.5em;font-weight:700;color:var(--main)}
 .hrow .b{flex:1}
@@ -138,7 +147,7 @@ nav.top button{flex:none}
   <h2><span class="tag"></span>聯絡簿<span class="act"><span class="zoom"><button type="button" id="btnZoom" title="點一下放大一級；點網頁其他地方還原">🔍 放大</button><input type="range" id="zoomRange" min="1" max="4" step="0.25" value="1" aria-label="放大倍數"><output id="zoomOut">1×</output></span><button class="small ghost t-only" id="btnAddRem">＋ 提醒</button><button class="small t-only" id="btnAddContact">＋ 新增今天</button></span></h2>
   <div id="remBox" hidden></div>
   <div id="contactToday"></div>
-  <details class="hist" open><summary>過去的聯絡簿</summary><div id="contactHist"></div></details>
+  <details class="hist" id="histBox"><summary><span class="arw">▶</span>過去的聯絡簿<span class="cnt" id="histCnt"></span><span class="hint"></span></summary><div id="contactHist"></div></details>
 </section>
 
 <style>
@@ -463,7 +472,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+
 const WEEK='日一二三四五六';
 const fmtDate=s=>{if(!s)return'';const [y,m,d]=s.split('-').map(Number);const w=new Date(y,m-1,d).getDay();return `${m}/${d}（${WEEK[w]}）`};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const VERSION='v1.35',VERSION_DATE='2026-12-28';
+const VERSION='v1.36',VERSION_DATE='2026-12-28';
 const LS='classSite.draft', LSGH='classSite.github';
 
 /* 字典網址：{q} 會換成查詢的字 */
@@ -567,6 +576,7 @@ function renderContacts(){
  const [first,...rest]=list;
  $('contactToday').innerHTML=first?`<div class="today"><div class="d">${fmtDate(first.date)}${first.date===today()?'　今天':''}</div>${itemsHtml(first.items)}${first.note?`<div class="note">${esc(first.note)}</div>`:''}
   <div class="ops2 t-only"><button class="small ghost" data-ce="${first.id}">修改</button> <button class="small danger" data-cd="${first.id}">刪除</button></div></div>`:'<p class="muted">還沒有聯絡簿。</p>';
+ if($('histCnt'))$('histCnt').textContent=rest.length?'（'+rest.length+' 天）':'';if($('histBox'))$('histBox').hidden=!rest.length;
  $('contactHist').innerHTML=rest.length?rest.map(c=>`<div class="hrow"><div class="d">${fmtDate(c.date)}</div><div class="b">${itemsHtml(c.items).replace('class="items"','')}${c.note?`<div class="note">${esc(c.note)}</div>`:''}</div><div class="ops t-only"><button class="small ghost" data-ce="${c.id}">改</button><button class="small danger" data-cd="${c.id}">刪</button></div></div>`).join(''):'<p class="muted">沒有更早的紀錄。</p>';
 }
 let editing={};
