@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>班級網頁</title>
-<!-- 版本 v1.36（2026-12-28） -->
+<!-- 版本 v1.37（2026-12-29） -->
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -41,6 +41,59 @@ body.ttedit .tt-hide{display:none!important}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden}
 #siteTitle{max-width:100%;overflow:hidden}
 #siteSub,.post h3,.post p,.post .body,[data-pt],[data-pb]{overflow-wrap:anywhere}
+#gallery[hidden],.ph[hidden]{display:none}
+.gswitch{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);font-weight:500;cursor:pointer}
+.gswitch input{flex:none;width:44px;height:24px;appearance:none;-webkit-appearance:none;background:#cfd5dc;border-radius:12px;position:relative;cursor:pointer;padding:0;border:0;margin:0;transition:background .2s}
+.gswitch input::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.gswitch input:checked{background:#22a35a}.gswitch input:checked::after{left:23px}
+.goff{background:#fff6dd;color:#8a6d00;border-radius:10px;padding:8px 12px;font-size:14px;margin-bottom:12px}
+.glock{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.glock input{max-width:240px}
+.albums{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.alb{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;padding:0;text-align:left;color:var(--ink);min-height:0;display:block;width:100%;font-weight:400}
+.alb:hover{box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.alb .cv{aspect-ratio:4/3;background:#eef2f6 center/cover no-repeat;display:grid;place-items:center;color:#9aa4b2;font-size:34px}
+.alb b{display:block;padding:8px 12px 0;font-size:16px}.alb small{display:block;padding:0 12px 10px;color:var(--muted);font-size:13px}
+.gbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.gbar h3{margin:0;font-size:19px;flex:1 1 auto}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ph{position:relative;border-radius:10px;overflow:hidden;background:#eef2f6;aspect-ratio:1;cursor:zoom-in;display:grid;place-items:center;color:#9aa4b2;font-size:13px}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ph .cap{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 6px;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;font-size:13px;line-height:1.35;text-align:left}
+.ph .pops{position:absolute;top:6px;right:6px;gap:4px;display:flex}
+.ph .pops button{min-height:30px;padding:2px 9px;font-size:13px;background:rgba(255,255,255,.92);color:#1f2a37}
+.gup{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 12px;border:2px dashed #cfd5dc;border-radius:12px;margin-bottom:12px}
+.gup .upbtn{display:inline-flex;align-items:center;gap:6px;background:var(--main);color:#fff;border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:500;min-height:40px}
+.gempty{color:var(--muted);padding:20px 0;text-align:center}
+.lb{position:fixed;inset:0;z-index:2000;background:rgba(10,14,20,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity .2s}
+.lb.show{opacity:1}
+.lb img{max-width:94vw;max-height:76vh;object-fit:contain;cursor:zoom-out;transform:scale(.9);transition:transform .2s;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.lb.show img{transform:none}
+.lb .lbcap{color:#fff;margin-top:12px;max-width:90vw;text-align:center;font-size:17px;min-height:1.5em;white-space:pre-wrap}
+.lb .lbtop{position:absolute;top:12px;left:12px;right:12px;display:flex;align-items:center;gap:8px;color:#fff;font-size:15px}
+.lb .lbtop span{flex:1}
+.lb .lbtop button,.lb .lbtop a{background:rgba(255,255,255,.18);color:#fff;border-radius:999px;padding:6px 14px;text-decoration:none;font-size:15px;min-height:38px;display:inline-flex;align-items:center;border:0}
+.lb .nav{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:26px;padding:0;min-height:0}
+.lb .prev{left:12px}.lb .next{right:12px}
+.lb .ld{position:absolute;bottom:16px;color:#cbd5e1;font-size:13px}
+@media(max-width:600px){.photos{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.albums{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.lb .nav{width:44px;height:44px;font-size:22px}.lb img{max-height:70vh}}
+/* 照片集錦放在右邊欄：固定用窄版排列 */
+aside #gallery .albums{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+aside #gallery .photos{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+aside #gallery .alb b{font-size:15px;padding:6px 10px 0}aside #gallery .alb small{padding:0 10px 8px}
+aside #gallery .gbar h3{font-size:17px;flex-basis:100%;order:-1}
+aside #gallery h2 .act{gap:6px}
+.gslide{position:relative;border-radius:12px;overflow:hidden;background:#1f2a37;aspect-ratio:4/3;margin-bottom:12px;cursor:zoom-in}
+.gslide[hidden]{display:none}
+.gslide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}
+.gslide img.in{opacity:1}
+.gslide .scap{position:absolute;left:0;right:0;bottom:0;padding:26px 12px 22px;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;font-size:15px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gslide .dots{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:5px}
+.gslide .dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.45);cursor:pointer}
+.gslide .dots i.on{background:#fff}
+.gslide .sn{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;min-height:0;border-radius:50%;background:rgba(0,0,0,.35);color:#fff;font-size:20px;padding:0;line-height:1;opacity:0;transition:opacity .2s}
+.gslide:hover .sn{opacity:1}.gslide .sn.p{left:8px}.gslide .sn.n{right:8px}
+@media(hover:none){.gslide .sn{opacity:.85}}
+@media(max-width:700px){#gallery .gslide{aspect-ratio:16/10}}
 </style>
 </head>
 <body>
@@ -257,6 +310,22 @@ aside .card h2{font-size:19px}
     <h2><span class="tag"></span>重要日子<span class="act"><button class="small t-only" id="btnAddEv">＋ 新增</button></span></h2>
     <div id="evList"></div>
   </section>
+<section class="card" id="gallery" hidden>
+  <h2><span class="tag"></span>照片集錦<span class="act"><button type="button" class="small ghost t-only" id="gCfg" title="設定">⚙ 設定</button><label class="gswitch t-only"><input type="checkbox" id="gShow"> 家長看得到</label></span></h2>
+  <div class="goff t-only" id="gOffNote" hidden>照片集錦目前關閉，只有登入的老師看得到。打開右上角「家長看得到」，家長才看得到。</div>
+  <div id="gLock" hidden><p class="muted" style="margin-top:0">照片集錦需要密碼才能觀看（密碼請向老師詢問）。</p><div class="glock"><input type="password" id="gPw" placeholder="照片密碼" autocomplete="off"><button type="button" id="gPwGo">進入</button></div><div id="gPwMsg" style="color:#b3261e;min-height:1.4em;margin-top:6px;font-size:14px"></div></div>
+  <div id="gCfgNote" class="goff" hidden>還沒有連上雲端硬碟。請按右上角「⚙ 設定」，貼上 Apps Script 的網址。</div>
+  <div id="gErr" class="gempty" hidden>照片暫時讀不到，請稍後重新整理網頁。</div>
+  <div id="gAlbumsView" hidden>
+    <div class="gslide" id="gSlide" hidden><img id="gSlideImg" alt="" hidden><div class="scap" id="gSlideCap"></div><div class="dots" id="gSlideDots"></div><button type="button" class="sn p" data-n="-1" aria-label="上一張">‹</button><button type="button" class="sn n" data-n="1" aria-label="下一張">›</button></div>
+    <div class="gbar t-only"><button type="button" class="small" id="gNewAlbum">＋ 新增相簿</button><span class="muted">也可以用雲端硬碟 App，把照片放進「班級網頁照片集錦」裡的資料夾</span></div>
+    <div class="albums" id="gAlbums"></div>
+  </div>
+  <div id="gAlbumView" hidden>
+    <div class="gbar"><button type="button" class="small ghost" id="gBack">← 所有相簿</button><h3 id="gAlbumName"></h3><span class="t-only" style="display:flex;gap:6px"><button type="button" class="small ghost" id="gRename">改名</button><button type="button" class="small danger" id="gDelAlbum">刪除相簿</button></span></div>
+    <div class="gup t-only"><label class="upbtn">＋ 上傳照片<input type="file" id="gFiles" accept="image/*" multiple hidden></label><label class="gswitch"><input type="checkbox" id="gShrink" checked> 上傳前縮小照片（較快、省空間）</label><span class="muted" id="gUpMsg"></span></div>
+    <div class="photos" id="gPhotos"></div>
+  </div>
 </aside>
 </div>
 
@@ -368,6 +437,23 @@ body.mt .tt td.now{box-shadow:inset 0 0 0 2px #f3b1ab}
   <div class="row"><button value="cancel" class="ghost">取消</button><button value="ok">發布</button></div>
 </form></dialog>
 
+<dialog id="dlgAlbum"><form method="dialog">
+  <h3 id="albTitle">新增相簿</h3>
+  <label for="inAlbName">相簿名稱</label><input id="inAlbName" placeholder="例如：運動會、校外教學" maxlength="60">
+  <div class="row"><button value="cancel" class="ghost">取消</button><button value="ok">儲存</button></div>
+</form></dialog>
+<dialog id="dlgCap"><form method="dialog">
+  <h3>照片說明</h3>
+  <label for="inCap">寫一句話（可空白）</label><textarea id="inCap" style="min-height:70px" maxlength="300"></textarea>
+  <div class="row"><button value="cancel" class="ghost">取消</button><button value="ok">儲存</button></div>
+</form></dialog>
+<dialog id="dlgPCfg"><form method="dialog">
+  <h3>照片集錦設定</h3>
+  <label for="inPApi">Apps Script 網址（結尾是 /exec）</label><input id="inPApi" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+  <label for="inPTpw">照片集錦的老師密碼（Apps Script 裡的 TEACHER_PASSWORD）</label><input type="password" id="inPTpw" autocomplete="off" placeholder="只存在這台電腦，已存過可以留空">
+  <p class="muted" id="pCfgMsg" style="margin:8px 0 0;font-size:14px;min-height:1.4em;color:#b3261e"></p>
+  <div class="row"><button value="cancel" class="ghost">取消</button><button id="pCfgOk" value="ok">儲存並測試</button></div>
+</form></dialog>
 <dialog id="dlgRem"><form method="dialog">
   <h3>提醒事項</h3>
   <label for="inRDate">日期</label><input type="date" id="inRDate">
@@ -472,7 +558,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+
 const WEEK='日一二三四五六';
 const fmtDate=s=>{if(!s)return'';const [y,m,d]=s.split('-').map(Number);const w=new Date(y,m-1,d).getDay();return `${m}/${d}（${WEEK[w]}）`};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const VERSION='v1.36',VERSION_DATE='2026-12-28';
+const VERSION='v1.37',VERSION_DATE='2026-12-29';
 const LS='classSite.draft', LSGH='classSite.github';
 
 /* 字典網址：{q} 會換成查詢的字 */
@@ -857,7 +943,7 @@ updateAutoNote();if(ghCfg())pubState('idle');
 const LSPIN='classSite.pin',isTeacher=()=>!!ghCfg();
 let unlocked=false,idleTimer;
 const IDLE_MIN=10; /* 幾分鐘沒動作自動鎖定 */
-function setTeacher(on){unlocked=!!on;document.body.classList.toggle('teacher',unlocked);if(typeof renderRems==='function')renderRems();if(!unlocked){document.body.classList.remove('ttedit');document.querySelectorAll('dialog[open]').forEach(d=>{if(d.id!=='dlgLock')d.close()})}bumpIdle()}
+function setTeacher(on){unlocked=!!on;document.body.classList.toggle('teacher',unlocked);if(typeof renderRems==='function')renderRems();if(window.__gReady)gTeacherSync();if(!unlocked){document.body.classList.remove('ttedit');document.querySelectorAll('dialog[open]').forEach(d=>{if(d.id!=='dlgLock')d.close()})}bumpIdle()}
 function bumpIdle(){clearTimeout(idleTimer);if(unlocked)idleTimer=setTimeout(()=>{setTeacher(false);toast('閒置太久，已自動鎖定',3500)},IDLE_MIN*60000)}
 for(const ev of ['pointerdown','keydown'])addEventListener(ev,()=>{if(unlocked)bumpIdle()},{passive:true});
 async function pinHash(p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('classSite-pin:'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -983,7 +1069,247 @@ try{if(!localStorage.getItem(FAV_LS)&&!matchMedia('(display-mode: standalone)').
 /* 回到最上面 */
 $('toTop').addEventListener('click',()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
 addEventListener('scroll',()=>$('toTop').classList.toggle('show',scrollY>300),{passive:true});
-function render(){applyBg();applyBanner();renderContacts();renderPosts();renderPalette();renderTT();renderEvents();renderRems()}
+
+/* ---------- 照片集錦：照片放在老師的 Google 雲端硬碟，透過 Apps Script 讀取 ---------- */
+let pTok='';
+const P_KEY='classSite.photoTpw';
+const pUrl=()=>((data.site&&data.site.photoApi)||'').trim();
+async function pApi(fn,...args){
+ const u=pUrl();if(!u)throw new Error('尚未設定');
+ const r=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args}),redirect:'follow'});
+ if(!r.ok)throw new Error('HTTP '+r.status);return r.json();
+}
+/* 老師模式時，用存在這台電腦的老師密碼向後端登入 */
+async function pTeacher(){
+ if(pTok||!unlocked||!pUrl())return !!pTok;
+ let pw='';try{pw=localStorage.getItem(P_KEY)||''}catch(e){}
+ if(!pw)return false;
+ try{const r=await pApi('teacherLogin',pw);if(r&&r.ok){pTok=r.token;return true}}catch(e){}
+ return false;
+}
+/* ---------- 照片集 ---------- */
+let gTok='',gAlbum=null,gList=[],gAlbumsCache=null,gIdx=-1,gBusy=false;
+const gThumb=new Map(),gFull=new Map(),gWait=new Map();
+try{gTok=sessionStorage.getItem('classSite.gtok')||''}catch(e){}
+const gToken=()=>pTok||gTok;let gNeedPw=null;
+function gShowView(v){$('gCfgNote').hidden=v!=='cfg';$('gErr').hidden=v!=='err';if(v!=='albums'&&typeof gSlideStop==='function')gSlideStop();$('gLock').hidden=v!=='lock';$('gAlbumsView').hidden=v!=='albums';$('gAlbumView').hidden=v!=='album'}
+function renderGalleryVis(){
+ const on=!!(data.site&&data.site.gallery&&pUrl()),sec=$('gallery'),was=sec.hidden;
+ sec.hidden=!(on||unlocked);$('gShow').checked=on;$('gOffNote').hidden=on;
+ if(was&&!sec.hidden)gStart();
+}
+function gExpired(){gTok='';try{sessionStorage.removeItem('classSite.gtok')}catch(e){}if(pTok)return;gAlbum=null;gStart()}
+async function gStart(){
+ if($('gallery').hidden)return;
+ if(!pUrl()){gShowView('cfg');return}
+ if(!gToken()){
+  if(gNeedPw===null){try{const f=await pApi('info');gNeedPw=!!(f&&f.photoPw)}catch(e){gShowView('err');return}}
+  if(gNeedPw){gShowView('lock');return}
+  try{const r=await pApi('galleryLogin','');if(r&&r.ok){gTok=r.token;try{sessionStorage.setItem('classSite.gtok',gTok)}catch(e){}}}catch(e){}
+  if(!gToken()){gShowView('lock');return}
+ }
+ if(gAlbum)gOpenAlbum(gAlbum.id,gAlbum.name);else gLoadAlbums();
+}
+async function gLogin(){
+ const p=$('gPw').value.trim();if(!p){$('gPwMsg').textContent='請輸入密碼';return}
+ $('gPwGo').disabled=true;$('gPwMsg').textContent='';
+ try{const r=await pApi('galleryLogin',p);if(r&&r.ok){gTok=r.token;try{sessionStorage.setItem('classSite.gtok',gTok)}catch(e){}$('gPw').value='';gLoadAlbums()}else $('gPwMsg').textContent=(r&&r.msg)||'密碼不正確'}catch(e){$('gPwMsg').textContent='連線失敗，請再試一次'}
+ $('gPwGo').disabled=false;
+}
+$('gPwGo').addEventListener('click',gLogin);
+$('gPw').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();gLogin()}});
+/* 照片一次最多同時抓 4 張 */
+let gActive=0;const gQueue=[];
+function gImg(id,size){
+ const map=size>600?gFull:gThumb,k=id;
+ if(map.has(k))return Promise.resolve(map.get(k));
+ const wk=k+'@'+size;if(gWait.has(wk))return gWait.get(wk);
+ const pr=new Promise(res=>{gQueue.push({id,size,res});gPump()}).then(src=>{gWait.delete(wk);if(src)map.set(k,src);return src});
+ gWait.set(wk,pr);return pr;
+}
+function gPump(){
+ while(gActive<4&&gQueue.length){
+  const j=gQueue.shift();gActive++;
+  pApi('galleryImage',gToken(),j.id,j.size).then(r=>{if(r&&r.expired){gExpired();j.res('')}else j.res((r&&r.src)||'')}).catch(()=>j.res('')).finally(()=>{gActive--;gPump()});
+ }
+}
+async function gLoadAlbums(){
+ gAlbum=null;gShowView('albums');
+ const box=$('gAlbums');if(!gAlbumsCache)box.innerHTML='<div class="gempty">載入相簿中…</div>';
+ let r;try{r=await pApi('galleryAlbums',gToken())}catch(e){box.innerHTML='<div class="gempty">相簿讀取失敗，請重新整理網頁</div>';return}
+ if(r&&r.expired){gExpired();return}
+ gAlbumsCache=(r&&r.albums)||[];gDrawAlbums();gSlideStart();
+}
+function gDrawAlbums(){
+ const box=$('gAlbums'),list=gAlbumsCache||[];
+ if(!list.length){box.innerHTML='<div class="gempty">還沒有相簿。'+(unlocked?'按「＋ 新增相簿」開始。':'')+'</div>';return}
+ box.innerHTML=list.map((a,i)=>`<button type="button" class="alb" data-alb="${i}"><div class="cv" id="cv-${esc(a.id)}">🖼</div><b>${esc(a.name)}</b><small>${a.count} 張照片</small></button>`).join('');
+ list.forEach(a=>{if(a.cover)gImg(a.cover,480).then(src=>{const c=document.getElementById('cv-'+a.id);if(c&&src){c.style.backgroundImage=`url("${src}")`;c.textContent=''}})});
+}
+$('gAlbums').addEventListener('click',e=>{const b=e.target.closest('[data-alb]');if(!b)return;const a=gAlbumsCache[+b.dataset.alb];gOpenAlbum(a.id,a.name)});
+async function gOpenAlbum(id,name){
+ gAlbum={id,name};gShowView('album');$('gAlbumName').textContent=name;$('gUpMsg').textContent='';
+ const box=$('gPhotos');box.innerHTML='<div class="gempty" style="grid-column:1/-1">載入照片中…</div>';
+ let r;try{r=await pApi('galleryPhotos',gToken(),id)}catch(e){box.innerHTML='<div class="gempty" style="grid-column:1/-1">照片讀取失敗</div>';return}
+ if(r&&r.expired){gExpired();return}
+ if(!r||!r.ok){box.innerHTML='<div class="gempty" style="grid-column:1/-1">'+esc((r&&r.msg)||'找不到這本相簿')+'</div>';return}
+ if(r.name){gAlbum.name=r.name;$('gAlbumName').textContent=r.name}
+ gList=r.photos||[];gDrawPhotos();
+ 
+}
+function gTile(p,i){
+ return `<div class="ph" data-ph="${i}" data-id="${esc(p.id)}"><span class="phl">載入中…</span>${p.cap?`<div class="cap">${esc(p.cap)}</div>`:''}<div class="pops t-only"><button type="button" class="small" data-gcap="${i}">✏️</button><button type="button" class="small" data-gdel="${i}">🗑</button></div></div>`;
+}
+function gDrawPhotos(){
+ const box=$('gPhotos');
+ if(!gList.length){box.innerHTML='<div class="gempty" style="grid-column:1/-1">這本相簿還沒有照片。'+(unlocked?'按「＋ 上傳照片」加入。':'')+'</div>';return}
+ box.innerHTML=gList.map(gTile).join('');
+ gList.forEach(p=>gImg(p.id,480).then(src=>gSetThumb(p.id,src)));
+}
+function gSetThumb(id,src){
+ const t=$('gPhotos').querySelector(`[data-id="${CSS.escape(id)}"]`);if(!t)return;
+ const l=t.querySelector('.phl');
+ if(!src){if(l&&!t.querySelector('img'))l.textContent='處理中，稍後重新整理';return}
+ let im=t.querySelector('img');if(!im){im=document.createElement('img');im.alt='';t.prepend(im)}
+ im.src=src;if(l)l.remove();
+}
+$('gBack').addEventListener('click',()=>{gLoadAlbums()});
+$('gPhotos').addEventListener('click',e=>{
+ const c=e.target.closest('[data-gcap]'),d=e.target.closest('[data-gdel]');
+ if(c){gEditCap(+c.dataset.gcap);return}
+ if(d){gDelPhoto(d,+d.dataset.gdel);return}
+ const t=e.target.closest('[data-ph]');if(t)openLb(+t.dataset.ph);
+});
+/* 老師：相簿管理 */
+let albMode='new';
+$('gNewAlbum').addEventListener('click',()=>{albMode='new';$('albTitle').textContent='新增相簿';$('inAlbName').value='';$('dlgAlbum').showModal()});
+$('gRename').addEventListener('click',()=>{albMode='rename';$('albTitle').textContent='相簿改名';$('inAlbName').value=gAlbum?gAlbum.name:'';$('dlgAlbum').showModal()});
+$('dlgAlbum').addEventListener('close',async()=>{
+ if($('dlgAlbum').returnValue!=='ok')return;const name=$('inAlbName').value.trim();if(!name)return;
+ try{
+  if(albMode==='new'){const r=await pApi('galleryNewAlbum',pTok,name);if(r&&r.ok){toast('已新增相簿「'+name+'」');gAlbumsCache=null;gOpenAlbum(r.id,name)}else toast((r&&r.msg)||'新增失敗')}
+  else{const r=await pApi('galleryRenameAlbum',pTok,gAlbum.id,name);if(r&&r.ok){gAlbum.name=name;$('gAlbumName').textContent=name;gAlbumsCache=null;toast('已改名')}else toast((r&&r.msg)||'改名失敗')}
+ }catch(e){toast('連線失敗，請再試一次')}
+});
+$('gDelAlbum').addEventListener('click',async e=>{
+ const b=e.currentTarget;
+ if(!b.dataset.sure){b.dataset.sure=1;b.textContent='再按一次確定刪除';setTimeout(()=>{delete b.dataset.sure;b.textContent='刪除相簿'},3000);return}
+ delete b.dataset.sure;b.textContent='刪除相簿';
+ try{const r=await pApi('galleryDeleteAlbum',pTok,gAlbum.id);if(r&&r.ok){toast('相簿已移到雲端硬碟的垃圾桶，30 天內可以救回',4500);gAlbumsCache=null;gLoadAlbums()}else toast((r&&r.msg)||'刪除失敗')}catch(err){toast('連線失敗')}
+});
+let capIdx=-1;
+function gEditCap(i){capIdx=i;$('inCap').value=gList[i].cap||'';$('dlgCap').showModal()}
+$('dlgCap').addEventListener('close',async()=>{
+ if($('dlgCap').returnValue!=='ok'||capIdx<0)return;const p=gList[capIdx],v=$('inCap').value.trim();
+ try{const r=await pApi('galleryCaption',pTok,p.id,v);if(r&&r.ok){p.cap=v;gDrawPhotos();toast('說明已儲存')}else toast((r&&r.msg)||'儲存失敗')}catch(e){toast('連線失敗')}
+});
+async function gDelPhoto(btn,i){
+ if(!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='確定？';setTimeout(()=>{delete btn.dataset.sure;btn.textContent='🗑'},2500);return}
+ const p=gList[i];
+ try{const r=await pApi('galleryDeletePhoto',pTok,p.id);if(r&&r.ok){gList.splice(i,1);gDrawPhotos();gAlbumsCache=null;toast('照片已移到雲端硬碟的垃圾桶')}else toast((r&&r.msg)||'刪除失敗')}catch(e){toast('連線失敗')}
+}
+/* 上傳：可選擇先縮小 */
+try{const v=localStorage.getItem('classSite.gShrink');if(v!==null)$('gShrink').checked=v==='1'}catch(e){}
+$('gShrink').addEventListener('change',e=>{try{localStorage.setItem('classSite.gShrink',e.target.checked?'1':'0')}catch(err){}});
+function gLoadImage(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>ok({im,u});im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
+function gCanvas(im,max,q){const r=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*r);c.height=Math.round(im.naturalHeight*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)}
+const gB64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
+$('gFiles').addEventListener('change',async e=>{
+ const files=[...e.target.files];e.target.value='';if(!files.length||!gAlbum||gBusy)return;
+ gBusy=true;const shrink=$('gShrink').checked;let done=0,bad=0;
+ if(gList.length===0)$('gPhotos').innerHTML='';
+ for(let n=0;n<files.length;n++){
+  const f=files[n];$('gUpMsg').textContent=`上傳中 ${n+1} / ${files.length}，請不要關閉網頁…`;
+  try{
+   let data,mime=f.type||'image/jpeg',name=f.name.replace(/\.[^.]+$/,''),thumb='';
+   let img=null;try{img=await gLoadImage(f)}catch(err){}
+   if(img){thumb=gCanvas(img.im,480,.8)}
+   if(shrink&&img){data=gCanvas(img.im,1920,.88).split(',')[1];mime='image/jpeg';name+='.jpg'}
+   else{if(f.size>30*1024*1024){bad++;continue}data=await gB64(f);name=f.name}
+   if(img)URL.revokeObjectURL(img.u);
+   const r=await pApi('galleryUpload',pTok,gAlbum.id,data,mime,name);
+   if(r&&r.ok){if(thumb)gThumb.set(r.photo.id,thumb);gList.push(r.photo);const i=gList.length-1;$('gPhotos').insertAdjacentHTML('beforeend',gTile(r.photo,i));gSetThumb(r.photo.id,thumb||'');if(!thumb)gImg(r.photo.id,480).then(src=>gSetThumb(r.photo.id,src));done++}
+   else{if(r&&r.expired){pTok='';toast('請按「⚙ 設定」重新輸入照片集錦的老師密碼',5000);break}bad++}
+  }catch(err){bad++}
+ }
+ gBusy=false;gAlbumsCache=null;
+ $('gUpMsg').textContent=`已上傳 ${done} 張`+(bad?`，${bad} 張失敗`:'');
+});
+$('gShow').addEventListener('change',e=>{data.site.gallery=e.target.checked;save();toast(e.target.checked?'照片集錦已打開，家長看得到了':'照片集錦已關閉，家長看不到')});
+function gRefresh(){if(!$('gallery').hidden)gStart()}
+/* 放大觀看：點照片放大，再點一下縮回；左右滑或按方向鍵換下一張 */
+let lb=null,lbX=null,lbMoved=false;
+function openLb(i){
+ if(!lb){
+  lb=document.createElement('div');lb.className='lb';
+  lb.innerHTML='<div class="lbtop"><span id="lbCount"></span><a id="lbDl" href="#" download>⬇ 下載</a><button type="button" id="lbClose">✕ 關閉</button></div><button type="button" class="nav prev" id="lbPrev" aria-label="上一張">‹</button><img id="lbImg" alt=""><div class="lbcap" id="lbCap"></div><button type="button" class="nav next" id="lbNext" aria-label="下一張">›</button><div class="ld" id="lbLd"></div>';
+  document.body.appendChild(lb);
+  $('lbClose').onclick=closeLb;$('lbPrev').onclick=e=>{e.stopPropagation();lbGo(-1)};$('lbNext').onclick=e=>{e.stopPropagation();lbGo(1)};
+  $('lbImg').addEventListener('click',e=>{e.stopPropagation();if(!lbMoved)closeLb()});
+  lb.addEventListener('click',e=>{if(e.target===lb)closeLb()});
+  lb.addEventListener('pointerdown',e=>{lbX=e.clientX;lbMoved=false});
+  lb.addEventListener('pointerup',e=>{if(lbX===null)return;const dx=e.clientX-lbX;lbX=null;if(Math.abs(dx)>50){lbMoved=true;lbGo(dx<0?1:-1);setTimeout(()=>lbMoved=false,50)}});
+  $('lbDl').addEventListener('click',e=>{if($('lbDl').getAttribute('href')==='#'){e.preventDefault();toast('原圖還在載入，請稍等')}});
+ }
+ gIdx=i;lb.style.display='flex';requestAnimationFrame(()=>lb.classList.add('show'));document.body.style.overflow='hidden';lbShow();
+}
+function closeLb(){if(!lb)return;lb.classList.remove('show');setTimeout(()=>{lb.style.display='none'},200);document.body.style.overflow='';gIdx=-1}
+function lbGo(d){if(!gList.length)return;gIdx=(gIdx+d+gList.length)%gList.length;lbShow()}
+function lbShow(){
+ const p=gList[gIdx];if(!p)return;
+ $('lbCount').textContent=`${gAlbum?gAlbum.name+'　':''}${gIdx+1} / ${gList.length}`;
+ $('lbCap').textContent=p.cap||'';$('lbImg').src=gThumb.get(p.id)||'';$('lbDl').setAttribute('href','#');$('lbLd').textContent='載入清晰照片中…';
+ $('lbPrev').hidden=$('lbNext').hidden=gList.length<2;
+ gImg(p.id,1600).then(src=>{if(gList[gIdx]!==p)return;$('lbLd').textContent='';if(src){$('lbImg').src=src;$('lbDl').href=src;$('lbDl').download=(p.name||'照片').replace(/\.[^.]+$/,'')+'.jpg'}});
+ [1,-1].forEach(d=>{const q=gList[(gIdx+d+gList.length)%gList.length];if(q&&q!==p)gImg(q.id,1600)});
+}
+addEventListener('keydown',e=>{if(gIdx<0||!lb||lb.style.display==='none')return;if(e.key==='Escape')closeLb();else if(e.key==='ArrowRight')lbGo(1);else if(e.key==='ArrowLeft')lbGo(-1)});
+/* 精選輪播：自動播放最新相簿的照片，點一下放大 */
+let gSlideT=null,gSlideList=[],gSlideI=0,gSlideAlb=null;
+function gSlideStop(){clearInterval(gSlideT);gSlideT=null;const b=$('gSlide');if(b)b.hidden=true}
+async function gSlideStart(){
+ const box=$('gSlide');clearInterval(gSlideT);gSlideT=null;
+ const a=(gAlbumsCache||[]).find(x=>x.count>0);if(!a){box.hidden=true;return}
+ if(!gSlideAlb||gSlideAlb.id!==a.id||!gSlideList.length){
+  let r;try{r=await pApi('galleryPhotos',gToken(),a.id)}catch(e){return}
+  if(!r||!r.ok||gAlbum)return;gSlideAlb={id:a.id,name:r.name||a.name};gSlideList=(r.photos||[]).slice(0,12);gSlideI=0;
+ }
+ if(!gSlideList.length||gAlbum){box.hidden=true;return}
+ box.hidden=false;$('gSlideDots').innerHTML=gSlideList.map((p,i)=>`<i data-d="${i}"></i>`).join('');
+ gSlideShow();gSlideT=setInterval(()=>{if(document.hidden||box.matches(':hover')||gIdx>=0)return;gSlideI=(gSlideI+1)%gSlideList.length;gSlideShow()},4500);
+}
+function gSlideShow(){
+ const p=gSlideList[gSlideI];if(!p)return;const im=$('gSlideImg');
+ $('gSlideCap').textContent=p.cap||gSlideAlb.name;
+ $('gSlideDots').querySelectorAll('i').forEach((d,i)=>d.classList.toggle('on',i===gSlideI));
+ gImg(p.id,480).then(src=>{if(gSlideList[gSlideI]!==p||!src)return;im.classList.remove('in');requestAnimationFrame(()=>{im.src=src;im.hidden=false;requestAnimationFrame(()=>im.classList.add('in'))})});
+ const q=gSlideList[(gSlideI+1)%gSlideList.length];if(q&&q!==p)gImg(q.id,480);
+}
+$('gSlide').addEventListener('click',e=>{
+ const d=e.target.closest('[data-d]'),n=e.target.closest('[data-n]');
+ if(d){gSlideI=+d.dataset.d;gSlideShow();return}
+ if(n){gSlideI=(gSlideI+(+n.dataset.n)+gSlideList.length)%gSlideList.length;gSlideShow();return}
+ if(!gSlideList.length)return;gList=gSlideList;gAlbum=null;openLb(gSlideI);
+});
+/* 設定：後端網址與老師密碼（密碼只存在這台電腦） */
+$('gCfg').addEventListener('click',()=>{$('inPApi').value=pUrl();$('inPTpw').value='';$('pCfgMsg').textContent='';$('dlgPCfg').showModal()});
+$('pCfgOk').addEventListener('click',async e=>{
+ e.preventDefault();const u=$('inPApi').value.trim(),pw=$('inPTpw').value.trim(),msg=$('pCfgMsg');
+ if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)){msg.textContent='網址要是 https://script.google.com/macros/s/…/exec';return}
+ $('pCfgOk').disabled=true;msg.textContent='連線測試中…';
+ const old=data.site.photoApi;data.site.photoApi=u;
+ try{
+  const f=await pApi('info');if(!f||!f.ok)throw 0;gNeedPw=!!f.photoPw;
+  if(pw){const r=await pApi('teacherLogin',pw);if(!r||!r.ok){msg.textContent=(r&&r.msg)||'老師密碼不正確';data.site.photoApi=old;$('pCfgOk').disabled=false;return}pTok=r.token;try{localStorage.setItem(P_KEY,pw)}catch(err){}}
+  else if(!(await pTeacher())){msg.textContent='請輸入照片集錦的老師密碼';data.site.photoApi=old;$('pCfgOk').disabled=false;return}
+ }catch(err){msg.textContent='連不上這個網址，請確認有部署、而且存取權是「所有人」';data.site.photoApi=old;$('pCfgOk').disabled=false;return}
+ $('pCfgOk').disabled=false;$('dlgPCfg').close();if(data.site.gallery===undefined)data.site.gallery=true;
+ gAlbumsCache=null;gAlbum=null;save();toast('照片集錦設定完成');gStart();
+});
+async function gTeacherSync(){if(unlocked){await pTeacher()}else pTok='';renderGalleryVis();gRefresh()}
+window.__gReady=true;
+
+function render(){applyBg();applyBanner();renderContacts();renderPosts();renderPalette();renderTT();renderEvents();renderRems();renderGalleryVis()}
 
 /* ---------- 載入：data.json（線上）→ 本機暫存（若較新） ---------- */
 /* 舊版課程名稱自動更新 */
