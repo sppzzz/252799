@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>班級網頁</title>
-<!-- 版本 v1.37（2026-12-29） -->
+<!-- 版本 v1.38（2026-12-29） -->
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -94,6 +94,9 @@ aside #gallery h2 .act{gap:6px}
 .gslide:hover .sn{opacity:1}.gslide .sn.p{left:8px}.gslide .sn.n{right:8px}
 @media(hover:none){.gslide .sn{opacity:.85}}
 @media(max-width:700px){#gallery .gslide{aspect-ratio:16/10}}
+body.loading .banner{background:#e9edf2!important}
+body.loading .banner *,body.loading .layout,body.loading nav.top .links{visibility:hidden}
+body.loading{background:#f5f3ee!important}
 </style>
 </head>
 <body>
@@ -558,7 +561,8 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+
 const WEEK='日一二三四五六';
 const fmtDate=s=>{if(!s)return'';const [y,m,d]=s.split('-').map(Number);const w=new Date(y,m-1,d).getDay();return `${m}/${d}（${WEEK[w]}）`};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const VERSION='v1.37',VERSION_DATE='2026-12-29';
+const VERSION='v1.38',VERSION_DATE='2026-12-29';
+const LSC='classSite.cache';
 const LS='classSite.draft', LSGH='classSite.github';
 
 /* 字典網址：{q} 會換成查詢的字 */
@@ -1341,8 +1345,12 @@ function migrate(d){
 }
 async function boot(){
  $('ver').textContent=`網頁版本 ${VERSION}（${VERSION_DATE}）`;
+ /* 先顯示上次看到的內容，避免閃過預設的藍底「○○國小」；第一次來就先留白等資料 */
+ let cached=null;try{cached=JSON.parse(localStorage.getItem(LSC)||'null')}catch(e){}
+ if(cached&&cached.site){data=migrate({...structuredClone(DEFAULT),...cached})}else document.body.classList.add('loading');
  render();tick();setInterval(tick,15000);
- try{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});if(r.ok){pub=migrate({...structuredClone(DEFAULT),...await r.json()});data=structuredClone(pub)}}catch(e){}
+ try{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});if(r.ok){pub=migrate({...structuredClone(DEFAULT),...await r.json()});data=structuredClone(pub);try{localStorage.setItem(LSC,JSON.stringify(pub))}catch(e){try{const lite=structuredClone(pub);lite.contacts=(lite.contacts||[]).slice(0,5);lite.posts=(lite.posts||[]).slice(0,3);localStorage.setItem(LSC,JSON.stringify(lite))}catch(e2){}}}}catch(e){}
+ document.body.classList.remove('loading');
  try{const d=isTeacher()?JSON.parse(localStorage.getItem(LS)||'null'):null;if(d&&(!pub||d.updatedAt>(pub.updatedAt||0))){data=migrate({...structuredClone(DEFAULT),...d});if(pub)toast('顯示的是這台電腦上尚未發布的修改')}}catch(e){}
  render();
  checkHash();
